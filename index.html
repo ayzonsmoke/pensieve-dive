@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pensieve Dive: Wizarding Krillion</title>
+<style>
+  :root {
+    --ink: #f0e6d2;
+    --ink-dim: #a89f8c;
+    --panel: rgba(22, 18, 30, 0.85);
+    --panel-edge: rgba(212, 175, 55, 0.35);
+    --gold: #d4af37;
+    --good: #50fa7b;
+    --bad: #ff5555;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Georgia", "Times New Roman", serif;
+    color: var(--ink);
+    background: radial-gradient(circle at 50% 20%, #1c1428 0%, #0a0610 100%);
+    overflow: hidden;
+  }
+
+  /* ---- ambient background layers ---- */
+  #bg { position: fixed; inset: 0; z-index: 0; transition: background 1.2s ease; }
+  #sparks, #icons-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .spark {
+    position: absolute; bottom: -20px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,0.9), rgba(212,175,55,0));
+    animation: floatup linear infinite;
+  }
+  @keyframes floatup {
+    to { transform: translateY(-110vh) scale(0.5); opacity: 0; }
+  }
+  .floating-icon {
+    position: absolute; left: -10%; font-size: 36px; opacity: 0;
+    filter: drop-shadow(0 0 8px rgba(212,175,55,0.5));
+    transition: opacity 1.5s ease;
+    animation: driftmagic linear infinite;
+  }
+  @keyframes driftmagic {
+    from { transform: translateX(0) rotate(0deg); }
+    to   { transform: translateX(115vw) rotate(360deg); }
+  }
+
+  /* ---- layout ---- */
+  #app { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; }
+
+  #hud {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 22px; gap: 12px;
+    background: linear-gradient(rgba(10,6,16,.9), rgba(10,6,16,0));
+    border-bottom: 1px solid rgba(212,175,55,0.15);
+  }
+  #hud .brand { font-size: 16px; letter-spacing: 3px; font-weight: 700; color: var(--gold); font-family: "Cinzel", serif, Georgia; }
+  #hud .depth-big { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gold); }
+  #mana { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-dim); }
+  .pip { width: 14px; height: 14px; border-radius: 50%; background: var(--good); box-shadow: 0 0 8px var(--good); transition: all .4s; border: 1px solid #225522; }
+  .pip.spent { background: #3a2e48; box-shadow: none; border-color: #554466; }
+  #roundnum { font-size: 13px; color: var(--ink-dim); }
+
+  #main { flex: 1; display: flex; overflow: hidden; }
+
+  /* ---- depth gauge / pensieve level ---- */
+  #gauge {
+    width: 190px; margin: 18px 14px 18px 18px; position: relative;
+    display: flex; flex-direction: column;
+  }
+  #track {
+    position: relative; flex: 1; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--panel-edge);
+    background: rgba(10, 6, 16, 0.6);
+  }
+  .zone { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding: 0 10px; font-size: 9px; letter-spacing: 1.5px; color: rgba(212,175,55,0.6); font-family: sans-serif; }
+  .tick { position: absolute; left: 0; width: 12px; height: 1px; background: rgba(212,175,55,0.35); }
+  .tick-label { position: absolute; left: 16px; font-size: 9px; color: rgba(212,175,55,0.5); transform: translateY(-50%); font-variant-numeric: tabular-nums; font-family: sans-serif; }
+  #sub {
+    position: absolute; left: 50%; transform: translate(-50%, -50%);
+    width: 44px; height: 32px; transition: top 1.4s cubic-bezier(.3,.9,.3,1);
+    filter: drop-shadow(0 0 12px rgba(212,175,55,0.9));
+    z-index: 3; font-size: 28px; text-align: center; line-height: 32px;
+  }
+  #depth-tag {
+    position: absolute; left: calc(50% + 28px); transform: translateY(-50%);
+    font-size: 11px; font-weight: 700; color: var(--gold);
+    font-variant-numeric: tabular-nums; transition: top 1.4s cubic-bezier(.3,.9,.3,1);
+    white-space: nowrap; text-shadow: 0 0 5px rgba(0,0,0,0.8);
+  }
+
+  /* ---- stage / screens ---- */
+  #stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+  .screen { display: none; width: 100%; max-width: 580px; }
+  .screen.active { display: block; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--panel-edge);
+    border-radius: 18px; padding: 32px; backdrop-filter: blur(8px);
+    box-shadow: 0 16px 50px rgba(0,0,0,.6), inset 0 0 20px rgba(212,175,55,0.05);
+  }
+  h1 { font-size: 32px; letter-spacing: 2px; color: var(--gold); font-family: "Cinzel", serif, Georgia; }
+  .subtitle { color: var(--ink-dim); margin-top: 8px; font-size: 15px; line-height: 1.5; font-family: sans-serif; }
+  .rules { margin: 20px 0; display: grid; gap: 10px; font-family: sans-serif; font-size: 13.5px; }
+  .rule { display: flex; gap: 10px; line-height: 1.45; color: var(--ink); }
+  .rule .n { color: var(--gold); font-weight: 700; flex-shrink: 0; }
+  .btn {
+    display: inline-block; border: 1px solid var(--panel-edge); cursor: pointer;
+    background: linear-gradient(135deg, #2c223b, #150f20);
+    color: var(--gold); font-weight: 700; font-size: 16px;
+    padding: 12px 28px; border-radius: 12px; letter-spacing: .5px;
+    font-family: "Cinzel", serif, Georgia;
+    transition: all .2s;
+    box-shadow: 0 4px 15px rgba(0,0,0,.4);
+  }
+  .btn:hover { background: linear-gradient(135deg, #3d2f52, #1f152d); border-color: var(--gold); transform: translateY(-2px); }
+  .btn.ghost { background: transparent; color: var(--ink-dim); border-color: rgba(255,255,255,0.15); box-shadow: none; margin-left: 10px; font-weight: 600; }
+
+  /* ---- round screen ---- */
+  #prompt-text { font-size: 22px; font-weight: 700; line-height: 1.35; min-height: 60px; color: var(--gold); }
+  #prompt-flash { font-size: 17px; color: var(--ink-dim); letter-spacing: 1px; min-height: 60px; display: flex; align-items: center; font-family: sans-serif; }
+  #prompt-flash b { color: var(--gold); font-size: 24px; margin-right: 10px; font-family: Georgia; }
+  #timerbar-wrap { height: 6px; background: rgba(255,255,255,.08); border-radius: 4px; margin: 16px 0; overflow: hidden; border: 1px solid rgba(212,175,55,0.2); }
+  #timerbar { height: 100%; width: 100%; background: linear-gradient(90deg, var(--gold), #ffb84d); transition: width .1s linear; }
+  #answer-input {
+    width: 100%; font-size: 18px; padding: 13px 16px; border-radius: 10px;
+    border: 1px solid var(--panel-edge); background: rgba(10,6,16,.8); color: var(--ink);
+    outline: none; transition: border .2s; font-family: inherit;
+  }
+  #answer-input:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2); }
+  #answer-input:disabled { opacity: .4; }
+  #submit-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-family: sans-serif; }
+  #hint { font-size: 13px; color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #feedback-msg { font-size: 13px; color: var(--bad); margin-top: 8px; min-height: 18px; font-family: sans-serif; }
+  #suggest-row { margin-top: 8px; font-size: 13px; font-family: sans-serif; color: var(--ink-dim); }
+  #suggest-row .suggest-word { font-weight: 700; color: var(--gold); }
+  #suggest-row .btn-suggest {
+    margin-left: 8px; font-size: 12px; font-weight: 600; font-family: inherit;
+    background: transparent; border: 1px solid var(--gold); color: var(--gold);
+    border-radius: 4px; padding: 3px 10px; cursor: pointer; transition: all .15s;
+  }
+  #suggest-row .btn-suggest:hover { background: rgba(212,175,55,.15); }
+
+  .result { display: none; margin-top: 18px; border-top: 1px dashed var(--panel-edge); padding-top: 18px; }
+  .result.show { display: block; animation: pop .35s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .result .you { font-size: 14px; color: var(--ink-dim); font-family: sans-serif; }
+  .result .you b { color: var(--ink); }
+  .result .tiers { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .tier-pill { font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid; font-family: sans-serif; }
+  .tier-pill .pt { font-size: 10px; opacity: .8; display: block; }
+  .result .delta { font-size: 19px; font-weight: 800; margin: 8px 0; font-variant-numeric: tabular-nums; font-family: sans-serif; }
+  .delta.up { color: var(--good); }
+  .delta.down { color: var(--bad); }
+
+  /* ---- end screen ---- */
+  #final-depth { font-size: 40px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; font-family: "Cinzel", serif; }
+  #rank { font-size: 18px; margin: 6px 0 18px; color: var(--ink); font-style: italic; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 20px; font-family: sans-serif; }
+  .stat { background: rgba(255,255,255,.03); border: 1px solid rgba(212,175,55,0.15); border-radius: 12px; padding: 12px; }
+  .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gold); }
+  .stat .k { font-size: 10.5px; color: var(--ink-dim); letter-spacing: 1px; margin-top: 2px; }
+  .logline { font-size: 12.5px; color: var(--ink-dim); padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-family: sans-serif; }
+  .logline b { color: var(--ink); }
+
+  @media (max-width: 760px) {
+    #gauge { width: 70px; margin: 12px 6px; }
+    .zone span { display: none; }
+    .tick-label { display: none; }
+    #depth-tag { left: auto; right: -46px; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="sparks"></div>
+<div id="icons-layer"></div>
+
+<div id="app">
+  <div id="hud">
+    <div>
+      <div class="brand">PENSIEVE DIVE</div>
+      <div id="roundnum">wizarding krillion · harry potter edition</div>
+    </div>
+    <div style="text-align:center">
+      <div class="depth-big"><span id="depth-num">0</span> ft</div>
+      <div id="roundnum2" style="font-size:12px;color:var(--ink-dim)">Memory 0 / 7</div>
+    </div>
+    <div id="mana">Mana
+      <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="gauge">
+      <div id="track"></div>
+      <div id="sub">🔮</div>
+      <div id="depth-tag">0 ft</div>
+    </div>
+
+    <div id="stage">
+      <!-- START -->
+      <div class="screen active" id="screen-start">
+        <div class="card">
+          <h1>PENSIEVE DIVE</h1>
+          <p class="subtitle">A Harry Potter Krillion variant. Plunge into wizarding memories, name rare magical entities, and <b style="color:var(--gold)">predict their rarity</b>.</p>
+          <div class="rules">
+            <div class="rule"><span class="n">1</span><span>A prompt appears: name a spell, creature, potion, ghost, wand core, or dark artifact.</span></div>
+            <div class="rule"><span class="n">2</span><span>Type a valid answer. <b style="color:var(--good)">Got it wrong? Try again instantly</b> until the timer runs out!</span></div>
+            <div class="rule"><span class="n">3</span><span>The rarer your answer, the deeper the dive: 📜 Common +10 ft all the way to ⚡ Unforgivable / Legend +100 ft.</span></div>
+            <div class="rule"><span class="n">4</span><span>Fail to get a valid answer before time runs out (-50 ft &amp; lose 1 Mana pip). Lose all 3 and the dive ends.</span></div>
+          </div>
+          <button class="btn" id="btn-daily">Start Daily Memory Dive</button>
+          <button class="btn ghost" id="btn-practice">Practice Wand Shuffle</button>
+        </div>
+      </div>
+
+      <!-- ROUND -->
+      <div class="screen" id="screen-round">
+        <div class="card">
+          <div id="prompt-flash"></div>
+          <div id="prompt-text" style="display:none"></div>
+          <div id="timerbar-wrap" style="visibility:hidden"><div id="timerbar"></div></div>
+          <div id="round-controls" style="display:none">
+            <input id="answer-input" autocomplete="off" spellcheck="false" placeholder="speak your answer (e.g. Lumos)…">
+            <div id="feedback-msg"></div>
+            <div id="suggest-row" style="display:none"></div>
+            <div id="submit-row">
+              <button class="btn" id="btn-submit" style="padding:10px 24px;font-size:14px">Cast / Submit</button>
+              <div id="hint">⏳ 25.0s</div>
+            </div>
+          </div>
+          <div class="result" id="result">
+            <div class="you" id="res-you"></div>
+            <div class="tiers" id="res-tiers"></div>
+            <div class="delta" id="res-delta"></div>
+            <button class="btn" id="btn-next" style="padding:9px 22px;font-size:14px">Next Memory ↓</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- END -->
+      <div class="screen" id="screen-end">
+        <div class="card">
+          <h1 style="font-size:22px" id="end-title">MEMORY EXTRACTION COMPLETE</h1>
+          <div style="margin-top:14px;font-family:sans-serif;font-size:13px;color:var(--ink-dim)">Final Pensieve Depth</div>
+          <div id="final-depth">0 ft</div>
+          <div id="rank"></div>
+          <div class="stats">
+            <div class="stat"><div class="v" id="st-legend">0</div><div class="k">LEGEND-TIER ANSWERS</div></div>
+            <div class="stat"><div class="v" id="st-best">0 ft</div><div class="k">DEEPEST MEMORY</div></div>
+            <div class="stat"><div class="v" id="st-miss">0</div><div class="k">MANA PIPS LOST</div></div>
+            <div class="stat"><div class="v" id="st-rounds">0</div><div class="k">MEMORIES EXPLORED</div></div>
+          </div>
+          <div id="end-log"></div>
+          <div style="margin-top:20px">
+            <button class="btn" id="btn-again">New Dive</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- rarity tiers (wizarding flavor) ---------- */
+const TIERS = [
+  { id: "common",  name: "Common Spell / Creature", pts: 10, icon: "📜" },
+  { id: "clever",  name: "O.W.L. Level",          pts: 15, icon: "🦉" },
+  { id: "n.e.w.t", name: "N.E.W.T. Level",        pts: 30, icon: "⚡" },
+  { id: "rare",    name: "Ministry Restricted",   pts: 60, icon: "📜" },
+  { id: "dark",    name: "Dark Artifact / Rare",  pts: 85, icon: "💀" },
+  { id: "legend",  name: "Unforgivable / Legend", pts: 100, icon: "🏆" },
+];
+const TIER_IDX = {};
+TIERS.forEach((t, i) => (TIER_IDX[t.id] = i));
+const MAX_DEPTH = 700;
+
+/* ---------- category tables ---------- */
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function cat(prompt, answers) {
+  const table = new Map();
+  const display = new Map();
+  for (const a of answers) {
+    table.set(norm(a[0]), a[1]);
+    display.set(norm(a[0]), cap(a[0]));
+    for (let i = 2; i < a.length; i++) {
+      table.set(norm(a[i]), a[1]);
+      display.set(norm(a[i]), cap(a[i]));
+    }
+  }
+  return { prompt, table, display };
+}
+
+const CATEGORIES = [
+cat("Name a Wizarding Spell or Charm", [
+  ["lumos","common"],["nox","common"],["expelliarmus","common"],["wingardium leviosa","common","leviosa"],["alohomora","common"],["accio","common"],
+  ["stupefy","clever"],["expecto patronum","clever","patronum"],["petrificus totalus","clever"],["riddikulus","clever"],["expulso","clever"],["episkey","clever"],
+  ["protego","n.e.w.t"],["diffindo","n.e.w.t"],["incendio","n.e.w.t"],["lumos maxima","n.e.w.t"],["impedimenta","n.e.w.t"],["levicorpus","n.e.w.t"],
+  ["sectumsempra","rare"],["obliviate","rare"],["confundo","rare"],["reducto","rare"],["muffliato","rare"],["aguamenti","rare"],["sonorus","rare"],
+  ["avada kedavra","legend","killing curse"],["crucio","legend","cruciatus curse"],["imperius","legend","imperio"],["fiendfyre","legend"],["prior incantato","legend"]
+]),
+cat("Name a Magical Creature", [
+  ["owl","common"],["cat","common"],["rat","common"],["toad","common"],["phoenix","common"],["dog","common"],
+  ["hippogriff","clever"],["thestral","clever"],["dragon","clever"],["acromantula","clever"],["centaur","clever"],["unicorn","clever"],
+  ["niffler","n.e.w.t"],["bowtruckle","n.e.w.t"],["houseelf","n.e.w.t","house elf","dobby"],["mermaid","n.e.w.t"],["troll","n.e.w.t"],["kneazle","n.e.w.t"],
+  ["basilisk","rare"],["boggart","rare"],["dementor","rare"],["kelpie","rare"],["blastended skrewt","rare","skrewt"],["grindylow","rare"],["ghoul","rare"],
+  ["erumpent","dark"],["occamy","dark"],["demiguise","dark"],["graphorn","dark"],["zouwu","dark"],["kappa","dark"],
+  ["nogtail","legend"],["chizpurfle","legend"],["murtlap","legend"],["doxy","legend"],["quintaped","legend"],["leprechaun","legend"]
+]),
+cat("Name a Potion or Magical Ingredient", [
+  ["polyjuice potion","common","polyjuice"],["amortentia","common"],["felix felicis","common","liquid luck"],["wolfsbane potion","common","wolfsbane"],
+  ["veritaserum","clever"],["draught of peace","clever"],["skelegro","clever","skele-gro"],["pepperup potion","clever"],["draught of living death","clever"],
+  ["bezoar","n.e.w.t"],["unicorn blood","n.e.w.t"],["dragon scale","n.e.w.t"],["mandrake","n.e.w.t","mandragora"],["fluxweed","n.e.w.t"],
+  ["boomslang skin","rare"],["bicorn horn","rare"],["lacewing flies","rare"],["acromantula venom","rare"],["bubotuber pus","rare"],
+  ["essence of dittany","dark","dittany"],["moonstone","dark"],["powdered bicorn horn","dark"],["horned slug","dark"],["sopophorous bean","dark"],
+  ["jobberknoll feather","legend"],["horn of the basilisk","legend"],["acorn of omnis","legend"],["lacewing larva","legend"]
+]),
+cat("Name a Hogwarts Ghost, Portrait, or Spirit", [
+  ["nearly headless nick","common","sir nicholas"],["peeves","common"],["bloody baron","common"],["fat friar","common"],["moaning myrtle","common"],
+  ["gray lady","clever","grey lady"],["professor binns","clever","binns"],["fat lady","clever"],["sir cadogan","clever"],
+  ["sir patrick delaneypodmore","n.e.w.t","sir patrick"],["wailing widow","n.e.w.t"],["knight of the round table","n.e.w.t"],
+  ["phineas nigellus black","rare","phineas nigellus"],["armando dippet portrait","rare","dippet portrait"],["portrait of st hedwig","rare"],
+  ["walburga black portrait","dark","walburga black"],["arianna dumbledore portrait","dark"],["salazar slytherin portrait","dark"],
+  ["monks bar ghost","legend"],["gray lady mother","legend"],["helen ravenclaw ghost","legend"]
+]),
+cat("Name a Wand Wood or Core", [
+  ["holly","common"],["vine","common"],["elder","common"],["oak","common"],["willow","common"],["dragon heartstring","common"],["phoenix feather","common"],["unicorn hair","common"],
+  ["hawthorn","clever"],["cherry","clever"],["mahogany","clever"],["yew","clever"],["walnut","clever"],["black walnut","clever"],
+  ["ash","n.e.w.t"],["beech","n.e.w.t"],["cedar","n.e.w.t"],["cypress","n.e.w.t"],["elm","n.e.w.t"],["fir","n.e.w.t"],["hazel","n.e.w.t"],
+  ["thestral tail hair","rare","thestral hair"],["snallygaster heartstring","rare"],["rougarou hair","rare"],["horned serpent horn","rare"],
+  ["snacogaster spine","dark"],["kelpie hair core","dark"],["wattlebird feather core","dark"],
+  ["snidget feather core","legend"],["basilisk horn core","legend"],["troll whisker core","legend"]
+]),
+cat("Name a Dark Artifact, Relic or Horcrux", [
+  ["tom riddles diary","common","diary","riddles diary"],["marvolos ring","common","ring"],["salazar slytherins locket","common","locket","slytherins locket"],["rowena ravenclaws diadem","common","diadem","ravenclaws diadem"],["helga hufflepuffs cup","common","cup","hufflepuffs cup"],["nagini","common"],
+  ["sorting hat","clever"],["invisibility cloak","clever","cloak of invisibility"],["resurrection stone","clever"],["marauders map","clever","map"],
+  ["hand of glory","n.e.w.t"],["cursed necklace","n.e.w.t","opal necklace"],["time turner","n.e.w.t"],["pensieve","n.e.w.t"],
+  ["goblet of fire","rare"],["omnioculars","rare"],["sneakoscope","rare"],["extendable ears","rare"],
+  ["vanishing cabinet","dark"],["dumbledores pensieve","dark"],["slughorns hourglass","dark"],["riddle soul fragment container","dark"],
+  ["stone of resurrection ring","legend"],["elder wand artifact casing","legend"],["deathly hallows united","legend"]
+]),
+cat("Name a Hogwarts Class or Professor", [
+  ["potions","common"],["transfiguration","common"],["charms","common"],["defence against the dark arts","common","dada"],["herbology","common"],["severus snape","common","snape"],["minerva mcgonagall","common","mcgonagall"],["albus dumbledore","common","dumbledore"],
+  ["history of magic","clever"],["astronomy","clever"],["care of magical creatures","clever"],["divination","clever"],["filius flitwick","clever","flitwick"],["pomona sprout","clever","sprout"],["rubeus hagrid","clever","hagrid"],
+  ["arithmancy","n.e.w.t"],["ancient runes","n.e.w.t"],["muggle studies","n.e.w.t"],["sybill trelawney","n.e.w.t","trelawney"],["remus lupin","n.e.w.t","lupin"],["mad-eye moody","n.e.w.t","moody"],["gilderoy lockhart","n.e.w.t","lockhart"],
+  ["auror training","rare"],["alchemy class","rare"],["horace slughorn","rare","slughorn"],["dolores umbridge","rare","umbridge"],["aurora sinistra","rare","sinistra"],
+  ["bathsheda babbling","dark","babbling"],["septima vector","dark","vector"],["wilhelmina grubly-plank","dark","grubly-plank"],
+  ["headmaster office study","legend"],["room of requirement magic","legend"],["department of mysteries class","legend"]
+])
+];
+
+function norm(s) {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  let prev = Array.from({length: n + 1}, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    let cur = [i];
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i-1] === b[j-1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + cost);
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+function findClosest(input, table, display) {
+  const key = norm(input);
+  if (!key) return null;
+  let best = null, bestDist = 999;
+  for (const k of table.keys()) {
+    const d = levenshtein(key, k);
+    const allow = Math.min(3, Math.floor(k.length / 3));
+    if (d <= allow && d < bestDist) { best = k; bestDist = d; }
+  }
+  return best ? display.get(best) : null;
+}
+
+function hashSeed(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return h >>> 0;
+}
+function shuffle(arr, seed) {
+  const a = arr.slice();
+  let s = seed;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function dailySeed() {
+  const d = new Date();
+  return hashSeed(d.getUTCFullYear() + "-" + d.getUTCMonth() + "-" + d.getUTCDate());
+}
+
+/* ---------- state ---------- */
+let state = null;
+let timerHandle = null;
+let timeLeft = 25.0;
+
+function newGame(order) {
+  state = {
+    order, round: 0, depth: 0, mana: 3,
+    legendCount: 0, bestDive: 0, log: [],
+    answering: false,
+  };
+  updateHud();
+  showScreen("screen-round");
+  startRound();
+}
+
+const $ = (id) => document.getElementById(id);
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+
+function updateHud() {
+  $("depth-num").textContent = state.depth;
+  const pips = document.querySelectorAll("#mana .pip");
+  pips.forEach((p, i) => p.classList.toggle("spent", i >= state.mana));
+  $("roundnum2").textContent = "Memory " + state.round + " / 7";
+  positionSub();
+  paintBackground();
+}
+
+function positionSub() {
+  const pct = (state.depth / MAX_DEPTH) * 100;
+  $("sub").style.top = pct + "%";
+  $("depth-tag").style.top = pct + "%";
+}
+
+function paintBackground() {
+  const t = Math.min(1, state.depth / MAX_DEPTH);
+  const topC = Math.round(28 - 20 * t);
+  const botC = Math.round(10 - 8 * t);
+  $("bg").style.background = `radial-gradient(circle at 50% 30%, hsl(270 ${40 + t*20}% ${topC}%) 0%, hsl(280 ${50 + t*20}% ${botC}%) 100%)`;
+  document.querySelectorAll(".floating-icon").forEach((c) => {
+    const [lo, hi] = c.dataset.band.split(",").map(Number);
+    c.style.opacity = state.depth >= lo && state.depth <= hi ? 0.6 : 0;
+  });
+}
+
+/* ---------- gauge & ambient ---------- */
+(function buildGauge() {
+  const track = $("track");
+  const zones = [
+    [0, 120, "HOGWARTS", "rgba(212,175,55,.08)"],
+    [120, 320, "FORBIDDEN", "rgba(100,50,150,.12)"],
+    [320, 520, "MINISTRY", "rgba(50,20,100,.22)"],
+    [520, 700, "DEATHLY", "rgba(150,20,40,.28)"],
+  ];
+  for (const [lo, hi, label, col] of zones) {
+    const z = document.createElement("div");
+    z.className = "zone";
+    z.style.top = (lo / MAX_DEPTH) * 100 + "%";
+    z.style.height = ((hi - lo) / MAX_DEPTH) * 100 + "%";
+    z.style.background = col;
+    z.innerHTML = "<span>" + label + "</span>";
+    track.appendChild(z);
+  }
+  for (let m = 100; m < MAX_DEPTH; m += 100) {
+    const t = document.createElement("div");
+    t.className = "tick";
+    t.style.top = (m / MAX_DEPTH) * 100 + "%";
+    track.appendChild(t);
+    const l = document.createElement("div");
+    l.className = "tick-label";
+    l.style.top = (m / MAX_DEPTH) * 100 + "%";
+    l.textContent = m + " ft";
+    track.appendChild(l);
+  }
+
+  const sparks = $("sparks");
+  for (let i = 0; i < 28; i++) {
+    const s = document.createElement("div");
+    s.className = "spark";
+    const size = 3 + Math.random() * 7;
+    s.style.width = s.style.height = size + "px";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = 6 + Math.random() * 10 + "s";
+    s.style.animationDelay = -Math.random() * 15 + "s";
+    s.style.opacity = 0.3 + Math.random() * 0.5;
+    sparks.appendChild(s);
+  }
+
+  const iconsLayer = $("icons-layer");
+  const cdefs = [
+    ["🦉", 0, 140, 34], ["⚡", 50, 180, 42], ["🧪", 120, 300, 38],
+    ["🧹", 180, 400, 32], ["📜", 260, 500, 48], ["🐍", 340, 600, 36],
+    ["💀", 480, 700, 40], ["🔮", 580, 700, 50],
+  ];
+  for (const [emoji, lo, hi, dur] of cdefs) {
+    const c = document.createElement("div");
+    c.className = "floating-icon";
+    c.textContent = emoji;
+    c.dataset.band = lo + "," + hi;
+    c.style.top = (10 + ((lo + hi) / 2 / MAX_DEPTH) * 70) + "%";
+    c.style.animationDuration = dur + "s";
+    c.style.animationDelay = -Math.random() * dur + "s";
+    c.style.fontSize = (24 + Math.random() * 20) + "px";
+    iconsLayer.appendChild(c);
+  }
+})();
+
+/* ---------- round flow ---------- */
+function startRound() {
+  state.round++;
+  updateHud();
+  const catg = CATEGORIES[state.order[state.round - 1]];
+  state.curCat = catg;
+
+  const flash = $("prompt-flash");
+  const text = $("prompt-text");
+  text.style.display = "none";
+  flash.style.display = "flex";
+  flash.innerHTML = "<b>Memory " + state.round + " / 7</b> " + catg.prompt;
+
+  $("round-controls").style.display = "none";
+  $("result").classList.remove("show");
+  $("result").style.display = "none";
+  $("timerbar-wrap").style.visibility = "hidden";
+  $("timerbar").style.width = "100%";
+  $("feedback-msg").textContent = "";
+  $("suggest-row").style.display = "none";
+
+  setTimeout(() => {
+    flash.style.display = "none";
+    text.style.display = "block";
+    text.textContent = catg.prompt;
+    const input = $("answer-input");
+    input.value = "";
+    input.disabled = false;
+    input.focus();
+    $("round-controls").style.display = "block";
+    $("timerbar-wrap").style.visibility = "visible";
+    timeLeft = 25.0;
+    state.answering = true;
+    runTimer();
+  }, 3000);
+}
+
+function runTimer() {
+  const total = 25.0;
+  const bar = $("timerbar");
+  const hint = $("hint");
+  clearInterval(timerHandle);
+
+  timerHandle = setInterval(() => {
+    timeLeft -= 0.1;
+    if (timeLeft < 0) timeLeft = 0;
+    bar.style.width = Math.max(0, (timeLeft / total) * 100) + "%";
+    hint.textContent = "⏳ " + timeLeft.toFixed(1) + "s";
+
+    if (timeLeft <= 0) {
+      clearInterval(timerHandle);
+      if (state.answering) {
+        state.answering = false;
+        settleTimeOut();
+      }
+    }
+  }, 100);
+}
+
+function submitAnswer() {
+  if (!state.answering) return;
+  const input = $("answer-input");
+  const shown = input.value.trim();
+  const feedback = $("feedback-msg");
+
+  if (!shown) {
+    feedback.textContent = "Please speak a magical answer before casting!";
+    return;
+  }
+
+  const found = state.curCat.table.get(norm(shown));
+  if (found) {
+    // SUCCESS! Correct answer matched
+    state.answering = false;
+    clearInterval(timerHandle);
+    input.disabled = true;
+    settleSuccess(shown, found);
+  } else {
+    // INCORRECT OR UNKNOWN: Allow retry until timer runs out!
+    const suggestRow = $("suggest-row");
+    const close = findClosest(shown, state.curCat.table, state.curCat.display);
+    if (close) {
+      suggestRow.innerHTML =
+        "<span class='suggest-label'>Did you mean</span> " +
+        "<b class='suggest-word'>" + close + "</b> " +
+        "<button class='btn-suggest' id='btn-suggest'>Apply</button>";
+      suggestRow.style.display = "block";
+      $("btn-suggest").onclick = function () {
+        input.value = close;
+        input.focus();
+        feedback.textContent = "";
+        suggestRow.style.display = "none";
+      };
+      feedback.textContent = "" ;
+    } else {
+      feedback.textContent = `"${shown}" is not found in this memory's grimoire. Try another!`;
+      suggestRow.style.display = "none";
+    }
+    input.value = "";
+    input.focus();
+  }
+}
+
+function settleSuccess(shown, found) {
+  const actual = TIERS[TIER_IDX[found]];
+  const gain = actual.pts;
+  state.depth = Math.min(MAX_DEPTH, state.depth + gain);
+  state.bestDive = Math.max(state.bestDive, gain);
+  if (TIER_IDX[found] >= 4) state.legendCount++;
+
+  const result = $("result");
+  const you = $("res-you");
+  const tiers = $("res-tiers");
+  const delta = $("res-delta");
+  tiers.innerHTML = "";
+
+  you.innerHTML = "You conjured <b>" + esc(shown) + "</b> — " + actual.icon + " " + actual.name + ".";
+  pill(tiers, actual, "your answer's rarity");
+  delta.className = "delta up";
+  delta.textContent = "+" + gain + " ft  (" + actual.name + ")";
+  state.log.push("“" + shown + "” → " + actual.name + " = +" + gain + "ft");
+
+  $("suggest-row").style.display = "none";
+  result.style.display = "block";
+  result.classList.add("show");
+  updateHud();
+
+  if (state.mana <= 0 || state.round >= 7) {
+    $("btn-next").textContent = "Inspect Pensieve";
+  } else {
+    $("btn-next").textContent = "Next Memory ↓";
+  }
+}
+
+function settleTimeOut() {
+  const input = $("answer-input");
+  input.disabled = true;
+  state.mana--;
+  state.depth = Math.max(0, state.depth - 50);
+
+  const result = $("result");
+  const you = $("res-you");
+  const tiers = $("res-tiers");
+  const delta = $("res-delta");
+  tiers.innerHTML = "";
+
+  you.innerHTML = "Time expired before a valid charm was cast. The Pensieve pulls you upward.";
+  delta.className = "delta down";
+  delta.textContent = "−50 ft · 1 Mana Pip Lost";
+  state.log.push("Time expired / no valid spell → −50ft");
+
+  $("suggest-row").style.display = "none";
+  result.style.display = "block";
+  result.classList.add("show");
+  updateHud();
+
+  if (state.mana <= 0 || state.round >= 7) {
+    $("btn-next").textContent = "Inspect Pensieve";
+  } else {
+    $("btn-next").textContent = "Next Memory ↓";
+  }
+}
+
+function pill(box, tier, label) {
+  const p = document.createElement("span");
+  p.className = "tier-pill";
+  p.style.borderColor = "#d4af37";
+  p.style.color = "#d4af37";
+  p.innerHTML = tier.icon + " " + tier.name + " <span class='pt'>" + label + " · " + tier.pts + "ft</span>";
+  box.appendChild(p);
+}
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function endGame() {
+  clearInterval(timerHandle);
+  const ranks = [
+    [620, "Chief Warlock of the Wizengamot — your magical lore knows no bounds."],
+    [500, "Order of Merlin, First Class — a master of ancient spells."],
+    [400, "Auror Commander — deep knowledge of the dark arts."],
+    [300, "Hogwarts Head Boy / Head Girl — exceptionally well-read."],
+    [180, "O.W.L. High Achiever — solid wizarding foundations."],
+    [80, "First Year Squib-in-Training — dropped your wand in the lake."],
+    [-1, "Muggle Under the Imperius Curse — completely lost."],
+  ];
+  const rank = ranks.find(([d]) => state.depth >= d);
+  $("end-title").textContent = state.mana <= 0 ? "MANA DEPLETED — PENSEIVE RECALLED" : "MEMORY EXTRACTION COMPLETE";
+  $("final-depth").textContent = state.depth + " ft";
+  $("rank").textContent = "“" + rank[1].split("—")[0].trim() + "” — " + rank[1].split("—")[1].trim();
+  $("st-legend").textContent = state.legendCount;
+  $("st-best").textContent = state.bestDive + " ft";
+  $("st-miss").textContent = 3 - state.mana;
+  $("st-rounds").textContent = state.round;
+  $("end-log").innerHTML = state.log
+    .map((l, i) => "<div class='logline'><b>" + (i + 1) + "</b> " + l + "</div>")
+    .join("");
+  showScreen("screen-end");
+  updateHud();
+}
+
+/* ---------- wire up ---------- */
+$("btn-submit").onclick = submitAnswer;
+$("btn-next").onclick = () => {
+  $("result").classList.remove("show");
+  if (state.mana <= 0 || state.round >= 7) endGame();
+  else startRound();
+};
+$("answer-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") submitAnswer();
+});
+$("btn-daily").onclick = () => newGame(shuffle(CATEGORIES.map((c) => CATEGORIES.indexOf(c)), dailySeed()));
+$("btn-practice").onclick = () => newGame(shuffle(CATEGORIES.map((c) => CATEGORIES.indexOf(c)), Math.floor(Math.random() * 2 ** 31)));
+$("btn-again").onclick = () => {
+  showScreen("screen-start");
+  state = null;
+  updateHud();
+};
+
+state = { depth: 0, mana: 3, round: 0 };
+updateHud();
+</script>
+</body>
+</html>
