@@ -40,6 +40,134 @@ ol{text-align:left;padding-left:28px}
 @media(prefers-reduced-motion:no-preference){#crest{animation:float 5s ease-in-out infinite} @keyframes float{50%{transform:translateY(-8px)}}.panel{animation:rise .35s ease-out}@keyframes rise{from{opacity:.2;transform:translateY(10px)}}}
 @media(max-width:520px){header,footer{padding:14px}header b,footer{font-size:9px;letter-spacing:1px}.row{gap:6px}button{padding:13px}p{font-size:15px}small{letter-spacing:1px}#crest{width:92px;height:92px}}
 </style>
+<style>
+:root{--gold:#f6d698;--ice:#95f6f3;--accent:#8beee4}
+body{isolation:isolate;background:#030918;overflow-x:hidden}
+#sky,#veil,#magic{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{z-index:-5}#veil{z-index:-3;background:linear-gradient(90deg,#020815dc,transparent 85%),linear-gradient(0deg,#02081888,transparent 25%);transition:background 1s}
+#magic{z-index:-4}#dust{position:fixed;pointer-events:none;inset:0;width:100%;height:100%;z-index:4}
+body:not(.landing) #veil{background:#030a18a6}
+header,footer{padding:20px 5vw}
+header b{font-size:12px;letter-spacing:3px}
+button{transition:background .25s,border-color .2s,box-shadow .25s,transform .2s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;pointer-events:none}
+header button,footer button,.plain{background:#07172888;border:1px solid #a0dadd44;border-radius:30px;padding:10px 17px;color:#d6ebf5}
+button.primary{position:relative;overflow:hidden;background:linear-gradient(105deg,#edbf79,#fff0c2 45%,#e2ac64);box-shadow:0 6px 30px #e2ae5625}
+button.primary:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 36%,#fff9 50%,transparent 64%);transform:translateX(-120%);animation:sheen 7s infinite}
+@keyframes sheen{0%,67%{transform:translateX(-120%)}92%,100%{transform:translateX(120%)}}
+main{width:min(92%,660px)}
+.landing main{width:min(86%,1340px)}
+#home{text-align:left;position:relative}
+#home h1{font-size:clamp(70px,8.4vw,142px);line-height:.91;letter-spacing:-.06em;margin:24px 0 16px;font-weight:400;color:#fff2d2}
+#home h1 em{color:var(--ice);font-weight:400}
+#home p{font-size:clamp(15px,1.2vw,18px);color:#d3e6f3;max-width:420px;margin:22px 0 28px}
+#home .label,.eyebrow{color:var(--ice);font:600 11px/1.5 'Segoe UI',sans-serif;letter-spacing:3px;text-transform:uppercase}
+#home .label:before{content:"";display:inline-block;background:currentColor;height:1px;width:40px;margin:0 12px 4px 0}
+.launch{display:grid;grid-template-columns:1fr 1fr;gap:11px;width:min(100%,420px)}
+.launch .primary{grid-column:1/-1;font-size:17px;text-align:left;padding:16px 22px;display:flex;align-items:center;justify-content:space-between}
+.launch .primary span{font:24px Georgia}
+.launch button{border-radius:9px}
+#home .stats{justify-content:flex-start;width:min(100%,430px);margin:32px 0 0;text-align:center}
+#home .stats div:first-child{text-align:left}
+#home .stats div:last-child{text-align:right}
+.stats div{font-size:24px}
+#astrolabe{position:absolute;right:0;top:46%;transform:translateY(-50%);width:min(43vw,67svh);height:auto;overflow:visible;pointer-events:none}
+#starGate{transform-origin:center;animation:breathe 7s ease-in-out infinite}
+.clockwise,.reverse{transform-origin:center;animation:spin 90s linear infinite}
+.reverse{animation-duration:52s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.035);opacity:.82}}
+#home .intro{animation:emerge .85s ease-out}
+@keyframes emerge{from{opacity:0;transform:translateY(17px);filter:blur(5px)}}
+@keyframes pulse{50%{opacity:.48}}
+#stars{animation:pulse 6s ease-in-out infinite}
+#ripples{animation:wave 7s ease-in-out infinite alternate}
+@keyframes wave{to{transform:translateX(-12px) scaleX(1.02);opacity:.45}}
+footer{font-size:10px;color:#afcbd7}
+.panel,dialog{background:linear-gradient(155deg,#102c40f7,#061021fa 80%);border:1px solid #96e3e85e;box-shadow:0 0 0 5px #0a2137a1,0 18px 90px #0008;border-radius:23px}
+.panel{animation:emerge .4s ease-out}
+#path{margin:22px 0}
+#path i{border-radius:10px;height:5px;transition:background .4s}
+#path i.current{background:var(--gold);animation:pulse 1.8s infinite}
+#path i.hit{box-shadow:0 0 10px #78efd788}
+.panel h2{margin:14px auto 23px;line-height:1.12;max-width:510px}
+#cast input{padding:16px;border-radius:10px;border-color:#7abfbf77}
+#cast input:focus{outline:1px solid var(--ice);box-shadow:0 0 18px #92fcff22}
+#cast button{padding:16px 26px}
+#message{margin:8px auto 0;line-height:1.6}
+#play{animation:emerge .35s ease}
+.meter{height:6px;border-radius:5px;overflow:hidden;background:#ffffff19;margin:10px auto}
+.meter i{display:block;background:linear-gradient(90deg,#42b7c1,#9bf6dd);height:100%;transform-origin:left}
+.urgent .meter i{background:#ff947f}.urgent #seconds{color:#ffb99c}
+#chain{display:flex;justify-content:center;gap:9px;margin:18px auto}
+#chain span{border:1px solid #9ddadd4d;background:#ffffff05;padding:9px 17px;border-radius:9px;font:600 13px 'Segoe UI',sans-serif;color:#a4bacd}
+#chain span.active{border-color:var(--gold);color:var(--gold)}
+#chain span.lit{color:var(--ice);background:#58dfc222}
+#play .gain{font-size:54px;color:var(--ice);margin-bottom:5px;animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:.15}60%{transform:scale(1.08)}}
+#play .loss{color:#ffb291}
+#play p{margin:10px auto 18px}
+#play .actions{max-width:370px}
+.caption{font:14px/1.6 'Segoe UI',sans-serif;color:#b6cedd;margin:13px auto}
+#library{width:min(94vw,690px);padding:24px;max-height:92svh;overflow:auto}
+#library h2{margin:0;font-size:29px}
+#library .row button{padding:8px 14px}
+.tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:15px 0}
+.tabs button{padding:8px 12px;font-size:13px}
+.tabs [aria-pressed=true]{color:#0b2134;background:var(--ice)}
+#chart{background:radial-gradient(ellipse,#153b50,#050f22);border-radius:14px;overflow:hidden;margin:12px 0}
+#chart svg{width:100%;display:block}
+#chart path{stroke-dasharray:480;animation:draw 2s ease-out}
+@keyframes draw{from{stroke-dashoffset:480}}
+#chart .sparkle{animation:pulse 2.8s infinite}
+#book{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:18px 0}
+#book span{font:13px 'Segoe UI',sans-serif;color:#d3e0e8;background:#ffffff0f;padding:6px 10px;border-radius:4px}
+#guide{text-align:left;width:min(92vw,530px)}
+#guide h2{margin:0}
+#guide p{font-size:15px;margin:13px 0}
+#tiers{display:grid;gap:5px;color:var(--gold);font-size:15px}
+#summaryLog{padding:0;text-align:left}
+#summaryLog li{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff17;padding:9px;font-size:14px;animation:emerge .4s both}
+#summaryLog b{white-space:nowrap;color:var(--ice)}
+#saveWarning{color:#ffca9a;font-size:12px}
+@media(min-width:851px) and (max-height:760px){header,footer{padding-block:12px}#home h1{font-size:min(8vw,13vh)}#home .stats{margin-top:20px}#home p{margin:16px 0}main{padding-block:10px}}
+@media(max-width:850px){
+ #home{text-align:center;display:flex;align-items:center;flex-direction:column}
+ #astrolabe{position:relative;top:auto;width:clamp(114px,23svh,215px);transform:none;margin:0 auto 12px}
+ #home h1{font-size:clamp(46px,10.4vw,80px);margin:13px 0;line-height:1}
+ #home h1 br{display:none}
+ #home .label:before{display:none}
+ #home .label{font-size:10px;letter-spacing:2px}
+ #home p{margin:14px auto 20px}
+ #home .stats{margin:23px auto 0}
+ #home .stats div{font-size:21px}
+ .launch{margin:auto}
+ .landing main{width:92%;padding:10px 0}
+ #veil{background:radial-gradient(ellipse,#030a1a99,transparent),linear-gradient(0deg,#030819ae,transparent)}
+ header{flex-wrap:wrap;gap:10px;justify-content:center}
+ header .row{gap:5px}
+ header button{padding:9px 11px;font-size:12px}
+ header b{font-size:10px;letter-spacing:1px}
+ footer{font-size:9px;letter-spacing:1px}
+}
+@media(max-width:530px){
+ header,footer{padding:12px}
+ header b{display:none}
+ header .row{width:100%;justify-content:space-between}
+ .stats small{font-size:9px;letter-spacing:.65px}
+ .launch button{font-size:14px;padding:13px 8px}
+ #home h1{font-size:clamp(41px,12vw,60px)}
+ #home p{max-width:315px}
+ .panel .row small{letter-spacing:.5px}
+ #library{padding:16px}
+ #library h2{font-size:24px}
+ #chain span{padding:9px 13px}
+ #cast button{padding-inline:15px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;transform:none}#dust,#magic{display:none}}
+</style>
 <svg id="sky" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><radialGradient id="night"><stop stop-color="#317584"/><stop offset=".55" stop-color="#123850"/><stop offset="1" stop-color="#050d1d"/></radialGradient>
 <linearGradient id="water" x2="0" y2="1"><stop stop-color="#215162"/><stop offset="1" stop-color="#030918"/></linearGradient>
@@ -56,10 +184,10 @@ ol{text-align:left;padding-left:28px}
 <rect y="679" width="1440" height="221" fill="url(#water)"/><g id="ripples" stroke="#82f4ea"></g>
 <ellipse cx="720" cy="450" rx="550" ry="590" fill="url(#shade)"/>
 </svg>
-<header><b>✧ &nbsp; Pensieve Dive</b><div class="row"><button id="sound">Sound off</button><button onclick="document.getElementById('guide').showModal()">How to play</button></div></header>
+<canvas id="magic" aria-hidden="true"></canvas><div id="veil"></div><canvas id="dust" aria-hidden="true"></canvas><header><b>✧ &nbsp; Pensieve Dive</b><div class="row"><button id="atlas">Memory Atlas</button><button id="sound">Sound off</button><button onclick="document.getElementById('guide').showModal()">How to play</button></div></header>
 <main id="stage"></main>
-<footer><span id="date"></span><span>✦ &nbsp; Wizarding Krillion</span></footer>
-<dialog id="guide"><h2>How to play</h2><p>Give one answer per memory. Try again as often as you like within 25 seconds. Rarer answers take you deeper.</p><div id="tiers"></div><p>Running out of time costs 50 ft and one mana. Finish seven memories or spend all three mana to end the dive. Complete a daily dive on consecutive UTC days for a streak. Practice is untimed and unranked.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
+<footer><span id="date"></span><span id="saveWarning"></span><span>✦ &nbsp; Wizarding Krillion</span></footer>
+<dialog id="library" aria-label="Memory Atlas"></dialog><dialog id="guide"><h2>How to play</h2><p><b>Expedition</b> · Give one answer in 25 seconds. Bank it or risk the round for a second answer worth double, then a third worth triple. Each extra cast gets 15 seconds. Three casts bank automatically. A timeout loses unbanked points and one mana.<br><br><b>Daily</b> · One answer in 25 seconds per memory. Wrong guesses can be retried. Rarer answers take you deeper.</p><div id="tiers"></div><p>Missing a daily answer or passing in practice costs up to 50 ft and one mana. Finish seven memories or spend all three mana to end the dive. Complete a daily dive on consecutive UTC days for a streak. Practice is untimed and unranked. Discoveries in all modes stay in your atlas, even when you lose a chain.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
 <script>
 "use strict";
 
@@ -74,14 +202,17 @@ const TIERS = [
 ];
 const TIER_IDX = {};
 TIERS.forEach((t, i) => (TIER_IDX[t.id] = i));
-const MAX_DEPTH = 700;
+
 
 /* ---------- category tables ---------- */
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function cat(prompt, answers) {
   const table = new Map();
-  const display = new Map();
+  const display = new Map(), lookup = new Map(), entries = [];
   for (const a of answers) {
+    const entry={id:prompt+norm(a[0]),name:cap(a[0]),tier:a[1]};
+    entries.push(entry);
+    for(const word of [a[0],...a.slice(2)])lookup.set(norm(word),entry);
     table.set(norm(a[0]), a[1]);
     display.set(norm(a[0]), cap(a[0]));
     for (let i = 2; i < a.length; i++) {
@@ -89,7 +220,7 @@ function cat(prompt, answers) {
       display.set(norm(a[i]), cap(a[i]));
     }
   }
-  return { prompt, table, display };
+  return { prompt, table, display, entries, lookup };
 }
 
 const CATEGORIES = [
@@ -228,87 +359,319 @@ function tone(freq){
 }
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'Sound on':'Sound off';tone(660)}
 const day=()=>Math.floor(Date.now()/86400000)
+
+// Background and transient effects use separate canvases so bursts can pass over the panel.
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const backdrop=$('magic').getContext('2d'), effects=$('dust').getContext('2d')
+let w,h,raf,lastFrame=0,particles=[],sweep=0
+function sizeScene(){
+ w=innerWidth;h=innerHeight
+ const ratio=Math.min(devicePixelRatio,1.6)
+ for(const ctx of [backdrop,effects]){
+  ctx.canvas.width=w*ratio;ctx.canvas.height=h*ratio
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+ }
+}
+sizeScene()
+addEventListener('resize',sizeScene)
+const motes=Array.from({length:85},()=>[rand(),rand(),rand()*6.28,rand()*1.7+.45])
+function burst(color='#92fff2',count=48){
+ if(motion.matches)return
+ const rect=stage.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height*.52
+ for(let i=0;i<count;i++){
+  const a=rand()*Math.PI*2,v=60+rand()*325
+  particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:.6+rand()*.65,color:i%3?color:'#fff0c1',r:rand()*2.2+.65})
+ }
+}
+function paint(now){
+ raf=requestAnimationFrame(paint)
+ if(now-lastFrame<30)return
+ const t=now/1000,dt=Math.min(.06,(now-lastFrame)/1000)
+ lastFrame=now
+ const c=backdrop
+ c.clearRect(0,0,w,h)
+ c.globalCompositeOperation='lighter'
+ for(let b=0;b<3;b++){
+  const gradient=c.createLinearGradient(0,0,0,h*.58)
+  gradient.addColorStop(0,'#13216700')
+  gradient.addColorStop(.58,b===1?'#4861d809':'#30e9c108')
+  gradient.addColorStop(1,'#1ac8af00')
+  c.fillStyle=gradient
+  for(let k=0;k<12;k++){
+   c.beginPath();c.moveTo(0,0)
+   for(let i=0;i<=60;i++){
+    const x=i/60
+    c.lineTo(w*x,h*(.22+.055*b+.11*Math.sin(5*x+t*.31+b)+.04*Math.sin(11*x+t*.52)+k*.009))
+   }
+   c.lineTo(w,0);c.fill()
+  }
+ }
+ for(const [u,v,phase,r] of motes){
+  const x=w*u+Math.sin(t*.45+phase)*26,y=h*(1-(v+t*r*.012)%1)
+  c.globalAlpha=(.48+.37*Math.sin(t*1.7+phase))*Math.sin(Math.PI*y/h)
+  c.fillStyle=r>1.5?'#ffe59c':'#84fff2'
+  c.beginPath();c.arc(x,y,r,0,7);c.fill()
+ }
+ c.globalAlpha=1
+ const cycle=t%8
+ if(cycle<1.45){
+  const x=w*(.97-.54*cycle),y=h*(.04+cycle*.22)
+  const g=c.createLinearGradient(x,y,x+150,y-60)
+  g.addColorStop(0,'#dcfffe');g.addColorStop(1,'#65ffff00')
+  c.globalAlpha=Math.sin(cycle/1.45*Math.PI);c.strokeStyle=g;c.lineWidth=1.5
+  c.beginPath();c.moveTo(x,y);c.lineTo(x+150,y-60);c.stroke();c.globalAlpha=1
+ }
+ const f=effects
+ f.clearRect(0,0,w,h)
+ if(sweep>0){
+  f.strokeStyle='#99faff'
+  for(let j=0;j<55;j++){
+   const a=2*Math.PI*j/55,r=(1-sweep)*Math.max(w,h)*(.4+j%5*.12)
+   f.globalAlpha=.48*sweep
+   f.beginPath();f.moveTo(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r)
+   f.lineTo(w/2+Math.cos(a)*r*1.34,h/2+Math.sin(a)*r*1.34);f.stroke()
+  }
+  sweep-=dt*1.3
+ }
+ particles=particles.filter(p=>p.life>0)
+ for(const p of particles){
+  p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=210*dt
+  f.globalAlpha=Math.max(0,Math.min(.95,p.life*1.7))
+  f.fillStyle=p.color;f.beginPath();f.arc(p.x,p.y,p.r,0,7);f.fill()
+ }
+ f.globalAlpha=1
+}
+function animate(){
+ cancelAnimationFrame(raf)
+ if(!motion.matches&&!document.hidden)raf=requestAnimationFrame(paint)
+}
+motion.addEventListener('change',animate)
+document.addEventListener('visibilitychange',animate)
+animate()
+
+const regions=['Spells','Creatures','Potions','Spirits','Wands','Relics','Classes']
+const colors=['#95f6f3','#c3caff','#f6cf93','#e9a7ef','#fdaa8c','#ccf3a1']
+const total=CATEGORIES.reduce((n,c)=>n+c.entries.length,0)
+const unlocked=new Set(Array.isArray(records.stars)?records.stars:[])
+function save(){
+ records.stars=[...unlocked]
+ try{localStorage.pensieveV2=JSON.stringify(records)}
+ catch{$('saveWarning').textContent='Progress is temporary on this browser.'}
+ $('atlas').textContent='✧ Atlas · '+unlocked.size+'/'+total
+}
+function unlock(entry){
+ if(unlocked.has(entry.id))return false
+ unlocked.add(entry.id);save()
+ return true
+}
+function openAtlas(index=0){
+ const dialog=$('library'),cat=CATEGORIES[index],items=cat.entries
+ const found=items.filter(e=>unlocked.has(e.id)),missing=items.find(e=>!unlocked.has(e.id))
+ const positions=items.map((e,i)=>{
+  const angle=i*2.39996+index,r=Math.sqrt((i+.5)/items.length)
+  return [Math.round(285+250*r*Math.cos(angle)),Math.round(125+108*r*Math.sin(angle))]
+ })
+ const stars=items.map((e,i)=>{
+  const [x,y]=positions[i],seen=unlocked.has(e.id),color=colors[TIER_IDX[e.tier]]
+  return seen?'<g transform="translate('+x+' '+y+')" fill="'+color+'"><title>'+e.name+'</title><circle r="16" opacity=".15"/><path class="sparkle" d="M0-13L3-3 11 0 3 3 0 13-3 3-11 0-3-3Z"/></g>':'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#44607a" stroke="#7791ad"/>'
+ }).join('')
+ const line=positions.filter((_,i)=>unlocked.has(items[i].id)).map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' ')
+ dialog.innerHTML=`<div class="row"><h2>Memory Atlas</h2><button id="closeAtlas">Close</button></div>
+ <div class="caption">Every distinct answer lights a star. Discover all ${total} across seven constellations.</div>
+ <div class="tabs">${regions.map((name,i)=>'<button aria-pressed="'+(i===index)+'" onclick="openAtlas('+i+')">'+name+'</button>').join('')}</div>
+ <small>${regions[index]} · ${found.length} / ${items.length} discovered</small>
+ <div id="chart"><svg viewBox="0 0 570 250" aria-hidden="true"><path fill="none" stroke="#9fefe588" d="${line}"/>${stars}</svg></div>
+ <div id="book">${found.map(e=>'<span>'+e.name+' · '+TIERS[TIER_IDX[e.tier]].pts+' ft</span>').join('')}</div>
+ <p class="caption">${missing?'Next clue · '+missing.name.split(' ').map(word=>word[0].toUpperCase()+'·'.repeat(word.length-1)).join(' &nbsp; ')+' · '+TIERS[TIER_IDX[missing.tier]].pts+' ft':'Constellation complete ✦'}</p>
+ <button class="primary" id="train">Practise ${regions[index].toLowerCase()} first →</button>`
+ $('closeAtlas').onclick=()=>dialog.close()
+ $('train').onclick=()=>{dialog.close();begin('Practice',cat)}
+ if(!dialog.open)dialog.showModal()
+}
+$('atlas').onclick=()=>openAtlas()
+$('atlas').textContent='✧ Atlas · '+unlocked.size+'/'+total
 function home(){
- clearInterval(timer)
+ clearInterval(timer);game=null
+ document.body.classList.add('landing')
+ $('atlas').hidden=false
  $('date').textContent=new Date().toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'})+' UTC'
  stage.innerHTML=`<section id="home">
- <svg id="crest" width="132" height="132" viewBox="-70 -70 140 140" fill="none" stroke="#f6da9c">
- <circle r="59" opacity=".5"/><circle r="53" stroke-dasharray="1 5"/><path d="M0-67L17-17 67 0 17 17 0 67-17 17-67 0-17-17Z"/>
- <circle r="34" fill="#0b2637"/><path fill="#a8fff0" stroke="none" d="M5-25A26 26 0 1 0 25 7Q-8 16 5-25Z"/><path fill="#ffdfa0" d="M15-25l3 10 9 3-9 3-3 10-3-10-9-3 9-3Z"/></svg>
- <div class="label">The daily memory challenge</div><h1>Pensieve Dive</h1>
- <p>Seven memories. Three chances. <br>How deep can your wizarding knowledge take you?</p>
- <div class="actions"><button class="primary" id="daily">${records.last===day()?'Replay':'Start'} daily dive &nbsp; ↓</button><button id="practice">Untimed practice</button></div>
- <div class="stats"><div>${records.best||0} ft<small>Daily best</small></div><div>${records.last>=day()-1?records.streak:0}<small>Day streak</small></div><div>${records.count||0}<small>Daily dives</small></div></div></section>`
- $('daily').onclick=()=>begin(true);$('practice').onclick=()=>begin(false)
+ <svg id="astrolabe" viewBox="0 0 500 500" aria-hidden="true">
+<defs>
+<radialGradient id="glow"><stop stop-color="#c4fffc"/><stop offset=".21" stop-color="#66e9e4" stop-opacity=".6"/><stop offset=".55" stop-color="#31b4d0" stop-opacity=".28"/><stop offset="1" stop-color="#1398cb" stop-opacity="0"/></radialGradient>
+<linearGradient id="moon" x2=".85" y2="1"><stop stop-color="#fffedf"/><stop offset=".6" stop-color="#b3fff2"/><stop offset="1" stop-color="#44b9d3"/></linearGradient>
+<filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter>
+<path id="star" d="M0-13Q1-1 9 0Q1 1 0 13Q-1 1-9 0Q-1-1 0-13" fill="#fff6ca"/>
+<path id="arc" d="M250 68A182 182 0 1 1 249.99 68"/>
+</defs>
+<circle cx="250" cy="250" r="280" fill="url(#glow)"/>
+<g fill="none" stroke="#f6d698">
+<circle cx="250" cy="250" r="223" opacity=".45"/>
+<circle cx="250" cy="250" r="215" stroke-dasharray="1 4" stroke-width="4"/>
+<circle cx="250" cy="250" r="201" opacity=".6"/>
+<circle cx="250" cy="250" r="168" opacity=".6"/>
+<g class="clockwise">
+<g transform="rotate(0 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(30 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(60 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(90 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(120 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(150 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(180 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(210 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(240 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(270 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(300 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g><g transform="rotate(330 250 250)"><path d="M250 10L258 29 250 57 242 29Z" fill="#0b253b"/><circle cx="250" cy="28" r="3" fill="#ffeab9"/><path d="M250 82L264 130 250 161 236 130Z" opacity=".45"/></g>
+</g>
+<g class="reverse" stroke="#a6ffff">
+<ellipse cx="250" cy="250" rx="149" ry="85" transform="rotate(32 250 250)" opacity=".7"/>
+<ellipse cx="250" cy="250" rx="149" ry="85" transform="rotate(-32 250 250)" opacity=".5"/>
+<circle cx="250" cy="250" r="125" stroke-dasharray="2 8"/>
+<circle cx="250" cy="125" r="5" fill="#d8fffc"/><circle cx="250" cy="375" r="3" fill="#ffcf82"/>
+</g>
+</g>
+<text class="reverse" fill="#f6d698" font-family="Georgia" font-size="12" letter-spacing="4"><textPath href="#arc" textLength="1140">✦ MEMORY ✧ COURAGE ✧ WONDER ✧ WISDOM ✧ MYSTERY ✧ DISCOVERY ✧ FORTUNE ✧ MEMORY ✧ COURAGE ✧ WONDER ✧ WISDOM ✧ MYSTERY ✧ DISCOVERY ✧ FORTUNE </textPath></text>
+<g id="starGate"><circle cx="250" cy="250" r="102" fill="#071e35" stroke="#7bc9ce"/><circle cx="250" cy="250" r="99" fill="url(#glow)" opacity=".55"/>
+<path id="crescent" fill="url(#moon)" d="M268 174A78 78 0 1 0 326 266A64 64 0 0 1 268 174Z"/>
+<use href="#crescent" filter="url(#blur)" opacity=".6"/>
+<use href="#star" transform="translate(277 221) scale(2.5)"/><use href="#star" x="302" y="199"/><use href="#star" x="249" y="246"/>
+</g></svg>
+ <div class="intro"><div class="label">Seven constellations</div>
+ <h1>Pensieve <br><em>Dive</em></h1>
+ <p>Cast an answer. Light a star. In Expedition, chain up to three answers or bank your points before time runs out.</p>
+ <div class="launch">
+ <button class="primary" id="expedition">Start expedition <span>⟶</span></button>
+ <button id="daily">${records.last===day()?'Replay daily':'Daily dive'}</button><button id="practice">Untimed practice</button></div>
+ <div class="stats"><div>${records.expedition||0} ft<small>Expedition best</small></div><div>${records.best||0} ft<small>Daily best</small></div><div>${records.last>=day()-1?records.streak:0}<small>Day streak</small></div></div></div></section>`
+ $('daily').onclick=()=>begin('Daily')
+ $('practice').onclick=()=>begin('Practice')
+ $('expedition').onclick=()=>begin('Expedition')
 }
-function begin(daily){
- game={daily,date:day(),order:shuffle(CATEGORIES,daily?dailySeed():Math.floor(rand()*2**31)),depth:0,mana:3,log:[]}
- round()
+function begin(mode,first){
+ const daily=mode==='Daily',exp=mode==='Expedition'
+ const order=shuffle(CATEGORIES,daily?dailySeed():Math.floor(rand()*2**31))
+ if(first){order.splice(order.indexOf(first),1);order.unshift(first)}
+ game={mode,daily,exp,date:day(),order,depth:0,mana:3,log:[],discoveries:0}
+ document.body.classList.remove('landing')
+ $('atlas').hidden=true
+ sweep=1;tone(392);round()
 }
+
 function round(){
- const g=game,c=g.order[g.log.length]
- stage.innerHTML=`<section class="panel"><div class="row"><button id="exit">← Exit</button><small>${g.daily?'Daily':'Practice'} · ${g.depth} ft</small><span id="mana" aria-label="${g.mana} mana">${'◆'.repeat(g.mana)+'◇'.repeat(3-g.mana)}</span></div>
- <div id="path">${g.order.map((_,i)=>'<i class="'+(g.log[i]?.status||'')+'"></i>').join('')}</div>
+ clearInterval(timer)
+ const g=game,c=g.order[g.log.length],chain=[]
+ let pot=0,deadline,settled=false,phase=0
+ stage.innerHTML=`<section class="panel">
+ <div class="row"><button class="plain" id="exit">← Exit</button><small id="score">${g.mode} · ${g.depth} ft</small><span id="mana"></span></div>
+ <div id="path">${g.order.map((_,i)=>'<i class="'+(g.log[i]?.status||(i===g.log.length?'current':''))+'"></i>').join('')}</div>
  <small>Memory ${g.log.length+1} of 7</small><h2 id="prompt">${c.prompt}</h2>
- <div id="play"><form id="cast" class="row"><input aria-labelledby="prompt" placeholder="Your answer" autocomplete="off" maxlength="80" required id="answer"><button class="primary">Cast</button></form>
- <div id="message" role="status"></div>${g.daily?'<progress max="25" value="25"></progress><small id="seconds">25 seconds</small>':'<button id="skip">Pass this memory</button>'}</div></section>`
- $('exit').onclick=()=>{if(confirm('Leave this dive? Your current run will be lost.'))home()}
- const input=$('answer'), deadline=performance.now()+25000
- input.focus()
- function settle(key){
-  clearInterval(timer)
-  const tier=TIERS[TIER_IDX[c.table.get(key)]],gain=tier?tier.pts:-Math.min(50,g.depth)
-  if(!tier)g.mana--
-  g.depth+=gain
-  g.log.push({status:tier?'hit':'miss',answer:tier?c.display.get(key):'Missed',gain})
+ <div id="chain"></div><div id="play"></div></section>`
+ function mana(){
   $('mana').textContent='◆'.repeat(g.mana)+'◇'.repeat(3-g.mana)
   $('mana').setAttribute('aria-label',g.mana+' mana')
-  document.querySelector('#path i:not(.hit,.miss)').className=tier?'hit':'miss'
-  document.querySelector('.panel small').textContent=(g.daily?'Daily':'Practice')+' · '+g.depth+' ft'
-  const done=!g.mana||g.log.length===7
-  $('play').innerHTML=`<h2>${tier?'+'+gain+' ft':(g.daily?'Time’s up':'Passed')}</h2><p id="note"></p><button class="primary" id="next">${done?'View results':'Next memory ↓'}</button>`
-  $('note').textContent=tier?c.display.get(key)+' · '+tier.name:'Lost one mana and '+(-gain)+' ft. Try “'+c.display.values().next().value+'” next time.'
-  $('next').onclick=done?finish:round;$('next').focus();tone(tier?520+gain*4:190)
  }
- if(g.daily)timer=setInterval(()=>{
-  const left=Math.max(0,(deadline-performance.now())/1000)
-  document.querySelector('progress').value=left
-  $('seconds').textContent=Math.ceil(left)+' seconds'
-  if(!left)settle()
- },100)
- else $('skip').onclick=()=>settle()
- $('cast').onsubmit=e=>{
-  e.preventDefault()
-  if(g.daily&&performance.now()>=deadline)return settle()
-  const key=norm(input.value)
-  if(c.table.has(key))return settle(key)
-  const close=findClosest(input.value,c.table,c.display)
-  $('message').textContent=close?'Did you mean ':'Try another answer.'
-  if(close){
-   const b=document.createElement('button');b.textContent=close+'?'
-   b.onclick=()=>{input.value=close;input.focus();$('message').textContent=''}
-   $('message').append(b)
+ mana()
+ $('exit').onclick=()=>{if(confirm('Leave this run? Your atlas discoveries will stay.'))home()}
+ function slots(){
+  if(!g.exp){$('chain').hidden=true;$('chain').style.display='none';return}
+  $('chain').innerHTML=[1,2,3].map(n=>'<span class="'+(chain[n-1]?'lit':n===chain.length+1?'active':'')+'">'+n+'× '+(chain[n-1]?'✓':'✧')+'</span>').join('')
+ }
+ function ask(){
+  const step=++phase
+  slots()
+  const timed=g.daily||g.exp,seconds=chain.length?15:25
+  $('play').className=''
+  $('play').innerHTML=`${g.exp?'<p class="caption">'+(chain.length?chain.map(x=>x.name).join(' + ')+' · '+pot+' ft at risk<br>Cast a different answer for '+(chain.length+1)+'× its value.':'Bank your first cast or risk it for a multiplier.')+'</p>':''}
+  <form id="cast" class="row"><input aria-labelledby="prompt" placeholder="${chain.length?'Another answer':'Your answer'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" required id="answer"><button class="primary">Cast</button></form>
+  <div id="message" role="status"></div>${timed?'<div class="meter"><i></i></div><small id="seconds">'+seconds+' seconds</small>':'<button id="skip">Pass this memory</button>'}`
+  const input=$('answer'),message=$('message')
+  input.focus()
+  deadline=performance.now()+seconds*1000
+  function expired(){
+   if(step!==phase||settled)return true
+   if(timed&&performance.now()>=deadline){settle(false);return true}
+   return false
   }
-  input.select()
+  if(timed){
+   const bar=document.querySelector('.meter i')
+   timer=setInterval(()=>{
+    if(expired())return
+    const left=Math.max(0,(deadline-performance.now())/1000)
+    bar.style.transform='scaleX('+left/seconds+')'
+    $('seconds').textContent=Math.ceil(left)+' seconds'
+    $('play').classList.toggle('urgent',left<=5)
+   },50)
+  }else $('skip').onclick=()=>settle(false)
+  $('cast').onsubmit=e=>{
+   e.preventDefault()
+   if(expired())return
+   const entry=c.lookup.get(norm(input.value))
+   if(!entry){
+    const close=findClosest(input.value,c.table,c.display)
+    message.textContent=close?'Did you mean ':'Try another answer.'
+    if(close){
+     const b=document.createElement('button');b.textContent=close+'?'
+     b.onclick=()=>{input.value=close;input.focus();message.textContent=''}
+     message.append(b)
+    }
+    input.select();return
+   }
+   if(chain.includes(entry)){
+    message.textContent='Already cast. Try a different answer.'
+    input.select();return
+   }
+   clearInterval(timer);phase++
+   chain.push(entry)
+   const tier=TIERS[TIER_IDX[entry.tier]]
+   pot+=tier.pts*chain.length
+   const fresh=unlock(entry)
+   if(fresh)g.discoveries++
+   slots();burst(colors[TIER_IDX[entry.tier]],fresh?90:48);tone(392*1.25**chain.length)
+   if(!g.exp||chain.length===3){settle(true,fresh);return}
+   $('play').innerHTML=`<div class="eyebrow">${fresh?'✦ New star · ':''}${entry.name} · ${tier.pts} × ${chain.length}</div>
+   <h2 class="gain">${pot} ft</h2>
+   <p>Bank now, or name another in 15 seconds. A timeout costs these ${pot} ft and one mana.</p>
+   <div class="actions"><button class="primary" id="push">Risk it for ${chain.length+1}× →</button>
+   <button id="bank">Bank ${pot} ft</button></div><div class="caption">Clock paused while you choose</div>`
+   $('push').onclick=()=>{sweep=.85;ask()}
+   $('bank').onclick=()=>settle(true,fresh)
+   $('bank').focus()
+  }
  }
+ function settle(success,fresh=false){
+  if(settled)return
+  settled=true;clearInterval(timer)
+  const gain=success?pot:g.exp?0:-Math.min(50,g.depth)
+  if(!success){g.mana--;tone(174);burst('#ff9e88',22)}
+  g.depth+=gain
+  const answer=chain.map(x=>x.name).join(' + ')
+  g.log.push({status:success?'hit':'miss',answer:success?answer:answer?answer+' (lost)':'Missed',gain,rare:success?chain.filter(x=>TIER_IDX[x.tier]>=4).length:0})
+  mana()
+  document.querySelector('#path .current').className=success?'hit':'miss'
+  $('score').textContent=g.mode+' · '+g.depth+' ft'
+  const done=!g.mana||g.log.length===7
+  $('play').innerHTML=`<div class="eyebrow">${success?(fresh?'✦ New atlas star':'✦ Memory secured'):'One mana lost'}</div>
+  <h2 class="gain ${success?'':'loss'}">${success?'+'+gain+' ft':g.mode==='Practice'?'Passed':'Time’s up'}</h2>
+  <p id="note"></p><button class="primary" id="next">${done?'View results':'Next memory ↓'}</button>`
+  $('note').textContent=success?answer+' · '+(g.exp?(chain.length===3?'Perfect chain!':'Banked'):TIERS[TIER_IDX[chain[0].tier]].name):
+   (g.exp?(pot?pot+' unbanked ft lost. ':'Your bank is safe. '):(-gain)+' ft lost. ')+'Try “'+c.entries.find(x=>!chain.includes(x)).name+'” next time.'
+  $('next').onclick=done?finish:round;$('next').focus()
+ }
+ ask()
 }
 function finish(){
  const g=game
  if(g.daily){
   if(records.last!==g.date)records.streak=records.last===g.date-1?records.streak+1:1
   records.last=g.date;records.best=Math.max(records.best||0,g.depth);records.count=(records.count||0)+1
-  try{localStorage.pensieveV2=JSON.stringify(records)}catch{}
  }
+ const newBest=g.exp&&g.depth>(records.expedition||0)
+ if(newBest)records.expedition=g.depth
+ save()
  const rank=['Novice','First year','O.W.L. achiever','Head student','Auror','Order of Merlin','Chief Warlock'][[80,180,300,400,500,620,Infinity].findIndex(v=>g.depth<v)]
- stage.innerHTML=`<section class="panel"><small>${g.mana?'Dive complete':'Mana depleted'} · ${rank}</small><h2>${g.depth} ft</h2>
- <div class="stats"><div>${g.log.filter(l=>l.gain>=85).length}<small>Rare+</small></div><div>${Math.max(0,...g.log.map(l=>l.gain))} ft<small>Best cast</small></div><div>${3-g.mana}<small>Misses</small></div></div>
- <ol>${g.log.map(l=>'<li>'+l.answer+' · '+(l.gain>0?'+':'')+l.gain+' ft</li>').join('')}</ol>
- <div class="actions"><button class="primary" id="again">New dive</button><button id="copy">Copy result</button></div></section>`
+ stage.innerHTML=`<section class="panel"><small>${newBest?'New expedition best':g.mana?'Dive complete':'Mana depleted'} · ${rank}</small>
+ <h2>${g.depth} ft</h2>
+ <div class="stats"><div>${g.discoveries}<small>New stars</small></div><div>${Math.max(0,...g.log.map(l=>l.gain))} ft<small>Best round</small></div><div>${3-g.mana}<small>Misses</small></div></div>
+ <ol id="summaryLog">${g.log.map((l,i)=>'<li style="animation-delay:'+i*.065+'s"><span>'+l.answer+'</span><b>'+(l.gain>0?'+':'')+l.gain+' ft</b></li>').join('')}</ol>
+ <div class="actions"><button class="primary" id="again">New dive</button><button id="copy">Copy result</button></div>
+ <div class="caption">${g.log.reduce((a,b)=>a+b.rare,0)} rare or legendary casts · ${records.count||0} daily dives completed</div></section>`
+ $('atlas').hidden=false
  $('again').onclick=home
  $('copy').onclick=async()=>{
-  const msg='Pensieve Dive · '+(g.daily?new Date(g.date*86400000).toISOString().slice(0,10):'Practice')+' · '+g.depth+' ft '+g.log.map(l=>l.gain>=85?'🟨':l.gain>0?'🟩':'⬛').join('')
+  const msg='Pensieve Dive · '+(g.daily?new Date(g.date*86400000).toISOString().slice(0,10):g.mode)+' · '+g.depth+' ft '+g.log.map(l=>l.gain>=85?'🟨':l.gain>0?'🟩':'⬛').join('')+' · '+g.discoveries+' new stars'
   try{await navigator.clipboard.writeText(msg);$('copy').textContent='Copied!'}catch{prompt('Copy this result',msg)}
  }
+ if(g.depth)burst('#ffdc89',135)
 }
 home()
 </script></html>
