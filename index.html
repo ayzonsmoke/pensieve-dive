@@ -1,268 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pensieve Dive: Wizarding Krillion</title>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pensieve Dive</title>
 <style>
-  :root {
-    --ink: #f0e6d2;
-    --ink-dim: #a89f8c;
-    --panel: rgba(22, 18, 30, 0.85);
-    --panel-edge: rgba(212, 175, 55, 0.35);
-    --gold: #d4af37;
-    --good: #50fa7b;
-    --bad: #ff5555;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    font-family: "Georgia", "Times New Roman", serif;
-    color: var(--ink);
-    background: radial-gradient(circle at 50% 20%, #1c1428 0%, #0a0610 100%);
-    overflow: hidden;
-  }
-
-  /* ---- ambient background layers ---- */
-  #bg { position: fixed; inset: 0; z-index: 0; transition: background 1.2s ease; }
-  #sparks, #icons-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-  .spark {
-    position: absolute; bottom: -20px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(212,175,55,0.9), rgba(212,175,55,0));
-    animation: floatup linear infinite;
-  }
-  @keyframes floatup {
-    to { transform: translateY(-110vh) scale(0.5); opacity: 0; }
-  }
-  .floating-icon {
-    position: absolute; left: -10%; font-size: 36px; opacity: 0;
-    filter: drop-shadow(0 0 8px rgba(212,175,55,0.5));
-    transition: opacity 1.5s ease;
-    animation: driftmagic linear infinite;
-  }
-  @keyframes driftmagic {
-    from { transform: translateX(0) rotate(0deg); }
-    to   { transform: translateX(115vw) rotate(360deg); }
-  }
-
-  /* ---- layout ---- */
-  #app { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; }
-
-  #hud {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 22px; gap: 12px;
-    background: linear-gradient(rgba(10,6,16,.9), rgba(10,6,16,0));
-    border-bottom: 1px solid rgba(212,175,55,0.15);
-  }
-  #hud .brand { font-size: 16px; letter-spacing: 3px; font-weight: 700; color: var(--gold); font-family: "Cinzel", serif, Georgia; }
-  #hud .depth-big { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gold); }
-  #mana { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-dim); }
-  .pip { width: 14px; height: 14px; border-radius: 50%; background: var(--good); box-shadow: 0 0 8px var(--good); transition: all .4s; border: 1px solid #225522; }
-  .pip.spent { background: #3a2e48; box-shadow: none; border-color: #554466; }
-  #roundnum { font-size: 13px; color: var(--ink-dim); }
-
-  #main { flex: 1; display: flex; overflow: hidden; }
-
-  /* ---- depth gauge / pensieve level ---- */
-  #gauge {
-    width: 190px; margin: 18px 14px 18px 18px; position: relative;
-    display: flex; flex-direction: column;
-  }
-  #track {
-    position: relative; flex: 1; border-radius: 14px; overflow: hidden;
-    border: 1px solid var(--panel-edge);
-    background: rgba(10, 6, 16, 0.6);
-  }
-  .zone { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding: 0 10px; font-size: 9px; letter-spacing: 1.5px; color: rgba(212,175,55,0.6); font-family: sans-serif; }
-  .tick { position: absolute; left: 0; width: 12px; height: 1px; background: rgba(212,175,55,0.35); }
-  .tick-label { position: absolute; left: 16px; font-size: 9px; color: rgba(212,175,55,0.5); transform: translateY(-50%); font-variant-numeric: tabular-nums; font-family: sans-serif; }
-  #sub {
-    position: absolute; left: 50%; transform: translate(-50%, -50%);
-    width: 44px; height: 32px; transition: top 1.4s cubic-bezier(.3,.9,.3,1);
-    filter: drop-shadow(0 0 12px rgba(212,175,55,0.9));
-    z-index: 3; font-size: 28px; text-align: center; line-height: 32px;
-  }
-  #depth-tag {
-    position: absolute; left: calc(50% + 28px); transform: translateY(-50%);
-    font-size: 11px; font-weight: 700; color: var(--gold);
-    font-variant-numeric: tabular-nums; transition: top 1.4s cubic-bezier(.3,.9,.3,1);
-    white-space: nowrap; text-shadow: 0 0 5px rgba(0,0,0,0.8);
-  }
-
-  /* ---- stage / screens ---- */
-  #stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
-  .screen { display: none; width: 100%; max-width: 580px; }
-  .screen.active { display: block; }
-
-  .card {
-    background: var(--panel); border: 1px solid var(--panel-edge);
-    border-radius: 18px; padding: 32px; backdrop-filter: blur(8px);
-    box-shadow: 0 16px 50px rgba(0,0,0,.6), inset 0 0 20px rgba(212,175,55,0.05);
-  }
-  h1 { font-size: 32px; letter-spacing: 2px; color: var(--gold); font-family: "Cinzel", serif, Georgia; }
-  .subtitle { color: var(--ink-dim); margin-top: 8px; font-size: 15px; line-height: 1.5; font-family: sans-serif; }
-  .rules { margin: 20px 0; display: grid; gap: 10px; font-family: sans-serif; font-size: 13.5px; }
-  .rule { display: flex; gap: 10px; line-height: 1.45; color: var(--ink); }
-  .rule .n { color: var(--gold); font-weight: 700; flex-shrink: 0; }
-  .btn {
-    display: inline-block; border: 1px solid var(--panel-edge); cursor: pointer;
-    background: linear-gradient(135deg, #2c223b, #150f20);
-    color: var(--gold); font-weight: 700; font-size: 16px;
-    padding: 12px 28px; border-radius: 12px; letter-spacing: .5px;
-    font-family: "Cinzel", serif, Georgia;
-    transition: all .2s;
-    box-shadow: 0 4px 15px rgba(0,0,0,.4);
-  }
-  .btn:hover { background: linear-gradient(135deg, #3d2f52, #1f152d); border-color: var(--gold); transform: translateY(-2px); }
-  .btn.ghost { background: transparent; color: var(--ink-dim); border-color: rgba(255,255,255,0.15); box-shadow: none; margin-left: 10px; font-weight: 600; }
-
-  /* ---- round screen ---- */
-  #prompt-text { font-size: 22px; font-weight: 700; line-height: 1.35; min-height: 60px; color: var(--gold); }
-  #prompt-flash { font-size: 17px; color: var(--ink-dim); letter-spacing: 1px; min-height: 60px; display: flex; align-items: center; font-family: sans-serif; }
-  #prompt-flash b { color: var(--gold); font-size: 24px; margin-right: 10px; font-family: Georgia; }
-  #timerbar-wrap { height: 6px; background: rgba(255,255,255,.08); border-radius: 4px; margin: 16px 0; overflow: hidden; border: 1px solid rgba(212,175,55,0.2); }
-  #timerbar { height: 100%; width: 100%; background: linear-gradient(90deg, var(--gold), #ffb84d); transition: width .1s linear; }
-  #answer-input {
-    width: 100%; font-size: 18px; padding: 13px 16px; border-radius: 10px;
-    border: 1px solid var(--panel-edge); background: rgba(10,6,16,.8); color: var(--ink);
-    outline: none; transition: border .2s; font-family: inherit;
-  }
-  #answer-input:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.2); }
-  #answer-input:disabled { opacity: .4; }
-  #submit-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-family: sans-serif; }
-  #hint { font-size: 13px; color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
-  #feedback-msg { font-size: 13px; color: var(--bad); margin-top: 8px; min-height: 18px; font-family: sans-serif; }
-  #suggest-row { margin-top: 8px; font-size: 13px; font-family: sans-serif; color: var(--ink-dim); }
-  #suggest-row .suggest-word { font-weight: 700; color: var(--gold); }
-  #suggest-row .btn-suggest {
-    margin-left: 8px; font-size: 12px; font-weight: 600; font-family: inherit;
-    background: transparent; border: 1px solid var(--gold); color: var(--gold);
-    border-radius: 4px; padding: 3px 10px; cursor: pointer; transition: all .15s;
-  }
-  #suggest-row .btn-suggest:hover { background: rgba(212,175,55,.15); }
-
-  .result { display: none; margin-top: 18px; border-top: 1px dashed var(--panel-edge); padding-top: 18px; }
-  .result.show { display: block; animation: pop .35s ease; }
-  @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .result .you { font-size: 14px; color: var(--ink-dim); font-family: sans-serif; }
-  .result .you b { color: var(--ink); }
-  .result .tiers { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-  .tier-pill { font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid; font-family: sans-serif; }
-  .tier-pill .pt { font-size: 10px; opacity: .8; display: block; }
-  .result .delta { font-size: 19px; font-weight: 800; margin: 8px 0; font-variant-numeric: tabular-nums; font-family: sans-serif; }
-  .delta.up { color: var(--good); }
-  .delta.down { color: var(--bad); }
-
-  /* ---- end screen ---- */
-  #final-depth { font-size: 40px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; font-family: "Cinzel", serif; }
-  #rank { font-size: 18px; margin: 6px 0 18px; color: var(--ink); font-style: italic; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 20px; font-family: sans-serif; }
-  .stat { background: rgba(255,255,255,.03); border: 1px solid rgba(212,175,55,0.15); border-radius: 12px; padding: 12px; }
-  .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gold); }
-  .stat .k { font-size: 10.5px; color: var(--ink-dim); letter-spacing: 1px; margin-top: 2px; }
-  .logline { font-size: 12.5px; color: var(--ink-dim); padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-family: sans-serif; }
-  .logline b { color: var(--ink); }
-
-  @media (max-width: 760px) {
-    #gauge { width: 70px; margin: 12px 6px; }
-    .zone span { display: none; }
-    .tick-label { display: none; }
-    #depth-tag { left: auto; right: -46px; }
-    .card { padding: 20px; }
-  }
+*{box-sizing:border-box}
+body{margin:0;background:#060e1d;color:#fff3cf;font:16px Georgia,serif;text-align:center}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:22px 5vw}
+header b,small,footer,.label{font: bold 11px/1.6 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:2.4px;color:#efce92}
+button,input{font:600 15px 'Segoe UI',sans-serif;border:1px solid #edce9266;border-radius:8px;padding:13px 20px;color:inherit;background:#0a1d30cc;cursor:pointer}
+button:hover,button:focus-visible{border-color:#ffe2a1;box-shadow:0 0 23px #edce9233}
+.primary{background:linear-gradient(120deg,#ffe6ab,#ddad65);color:#201b19;border-color:#ffe2a1}
+header button,footer button{font-size:13px;padding:9px 13px}
+body{min-height:100svh;display:flex;flex-direction:column}
+main{width:min(94%,610px);margin:auto;padding:20px 0}
+h1{font-weight:400;font-size:clamp(50px,9vw,98px);line-height:1;letter-spacing:-.055em;margin:18px 0;text-shadow:0 4px 24px #020916}
+h2{font-weight:400;font-size:clamp(26px,5vw,38px);margin:20px 0}
+p,summary,li{font:16px/1.6 'Segoe UI',sans-serif;color:#d0e2eb}
+p{margin:14px auto 24px;max-width:405px}
+#home{text-shadow:0 2px 7px #000}
+.actions{display:grid;gap:10px;max-width:310px;margin:auto}
+.actions button{padding:16px}
+.stats{display:flex;justify-content:center;margin:34px auto 0}
+.stats div{flex:1;max-width:150px;font-size:25px}
+.stats div+div{border-left:1px solid #e8c78955}
+small{display:block;font-size:10px;letter-spacing:1.6px;margin-top:6px}
+.panel,dialog{background:linear-gradient(140deg,#0c2739fa,#091327fa);color:inherit;border:1px solid #c3aa7466;padding:clamp(17px,4vw,36px);border-radius:18px;box-shadow:0 15px 70px #0006}
+dialog{max-width:min(92%,460px);color:#fff3cf}
+dialog::backdrop{background:#020a19cc}
+input{width:100%;min-width:0;cursor:text;font-size:16px;background:#020f20;color:white}
+progress{width:100%;accent-color:#79e7d7;height:9px;margin:15px 0}
+#message{min-height:32px;font:15px/2 'Segoe UI',sans-serif;color:#ffd89d}
+#message button{padding:6px 12px}
+ol{text-align:left;padding-left:28px}
+#mana{color:#75efda;letter-spacing:3px}
+#path{display:flex;gap:6px;margin:20px 0}
+#path i{height:4px;flex:1;background:#ffffff24}
+#path .hit{background:#75efda}#path .miss{background:salmon}
+#crest{display:block;margin:0 auto 22px;filter:drop-shadow(0 0 12px #68ffe7)}
+@media(prefers-reduced-motion:no-preference){#crest{animation:float 5s ease-in-out infinite} @keyframes float{50%{transform:translateY(-8px)}}.panel{animation:rise .35s ease-out}@keyframes rise{from{opacity:.2;transform:translateY(10px)}}}
+@media(max-width:520px){header,footer{padding:14px}header b,footer{font-size:9px;letter-spacing:1px}.row{gap:6px}button{padding:13px}p{font-size:15px}small{letter-spacing:1px}#crest{width:92px;height:92px}}
 </style>
-</head>
-<body>
-<div id="bg"></div>
-<div id="sparks"></div>
-<div id="icons-layer"></div>
-
-<div id="app">
-  <div id="hud">
-    <div>
-      <div class="brand">PENSIEVE DIVE</div>
-      <div id="roundnum">wizarding krillion · harry potter edition</div>
-    </div>
-    <div style="text-align:center">
-      <div class="depth-big"><span id="depth-num">0</span> ft</div>
-      <div id="roundnum2" style="font-size:12px;color:var(--ink-dim)">Memory 0 / 7</div>
-    </div>
-    <div id="mana">Mana
-      <span class="pip"></span><span class="pip"></span><span class="pip"></span>
-    </div>
-  </div>
-
-  <div id="main">
-    <div id="gauge">
-      <div id="track"></div>
-      <div id="sub">🔮</div>
-      <div id="depth-tag">0 ft</div>
-    </div>
-
-    <div id="stage">
-      <!-- START -->
-      <div class="screen active" id="screen-start">
-        <div class="card">
-          <h1>PENSIEVE DIVE</h1>
-          <p class="subtitle">A Harry Potter Krillion variant. Plunge into wizarding memories, name rare magical entities, and <b style="color:var(--gold)">predict their rarity</b>.</p>
-          <div class="rules">
-            <div class="rule"><span class="n">1</span><span>A prompt appears: name a spell, creature, potion, ghost, wand core, or dark artifact.</span></div>
-            <div class="rule"><span class="n">2</span><span>Type a valid answer. <b style="color:var(--good)">Got it wrong? Try again instantly</b> until the timer runs out!</span></div>
-            <div class="rule"><span class="n">3</span><span>The rarer your answer, the deeper the dive: 📜 Common +10 ft all the way to ⚡ Unforgivable / Legend +100 ft.</span></div>
-            <div class="rule"><span class="n">4</span><span>Fail to get a valid answer before time runs out (-50 ft &amp; lose 1 Mana pip). Lose all 3 and the dive ends.</span></div>
-          </div>
-          <button class="btn" id="btn-daily">Start Daily Memory Dive</button>
-          <button class="btn ghost" id="btn-practice">Practice Wand Shuffle</button>
-        </div>
-      </div>
-
-      <!-- ROUND -->
-      <div class="screen" id="screen-round">
-        <div class="card">
-          <div id="prompt-flash"></div>
-          <div id="prompt-text" style="display:none"></div>
-          <div id="timerbar-wrap" style="visibility:hidden"><div id="timerbar"></div></div>
-          <div id="round-controls" style="display:none">
-            <input id="answer-input" autocomplete="off" spellcheck="false" placeholder="speak your answer (e.g. Lumos)…">
-            <div id="feedback-msg"></div>
-            <div id="suggest-row" style="display:none"></div>
-            <div id="submit-row">
-              <button class="btn" id="btn-submit" style="padding:10px 24px;font-size:14px">Cast / Submit</button>
-              <div id="hint">⏳ 25.0s</div>
-            </div>
-          </div>
-          <div class="result" id="result">
-            <div class="you" id="res-you"></div>
-            <div class="tiers" id="res-tiers"></div>
-            <div class="delta" id="res-delta"></div>
-            <button class="btn" id="btn-next" style="padding:9px 22px;font-size:14px">Next Memory ↓</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- END -->
-      <div class="screen" id="screen-end">
-        <div class="card">
-          <h1 style="font-size:22px" id="end-title">MEMORY EXTRACTION COMPLETE</h1>
-          <div style="margin-top:14px;font-family:sans-serif;font-size:13px;color:var(--ink-dim)">Final Pensieve Depth</div>
-          <div id="final-depth">0 ft</div>
-          <div id="rank"></div>
-          <div class="stats">
-            <div class="stat"><div class="v" id="st-legend">0</div><div class="k">LEGEND-TIER ANSWERS</div></div>
-            <div class="stat"><div class="v" id="st-best">0 ft</div><div class="k">DEEPEST MEMORY</div></div>
-            <div class="stat"><div class="v" id="st-miss">0</div><div class="k">MANA PIPS LOST</div></div>
-            <div class="stat"><div class="v" id="st-rounds">0</div><div class="k">MEMORIES EXPLORED</div></div>
-          </div>
-          <div id="end-log"></div>
-          <div style="margin-top:20px">
-            <button class="btn" id="btn-again">New Dive</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
+<svg id="sky" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><radialGradient id="night"><stop stop-color="#317584"/><stop offset=".55" stop-color="#123850"/><stop offset="1" stop-color="#050d1d"/></radialGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#215162"/><stop offset="1" stop-color="#030918"/></linearGradient>
+<radialGradient id="shade"><stop stop-color="#031222" stop-opacity=".92"/><stop offset="1" stop-color="#021126" stop-opacity="0"/></radialGradient>
+<g id="tower"><path fill="#071828" d="M-23 0v-117h-6L0-202l29 85h-6V0Z"/><path stroke="#f3c275" stroke-width="4" d="M-9-94v10m16-10v10m-7 20v10m10 13v10"/></g>
+<path id="tree" d="M0 0l-18 1 11-19-8 2 10-21-6 3L0-68l11 34-6-3 10 21-8-2L18 1Z"/>
+</defs>
+<rect width="1440" height="900" fill="url(#night)"/>
+<g id="stars" fill="#fff1ca"></g>
+<path fill="#184057" d="M0 290L190 460 288 389 421 521 608 450 910 538 1080 405 1170 469 1440 245V720H0"/>
+<g id="castle"></g>
+<path fill="#071828" d="M0 460Q200 540 345 584T688 678L1002 608 1134 528 1240 506 1440 398V720H0"/>
+<g id="trees" fill="#061321"></g>
+<rect y="679" width="1440" height="221" fill="url(#water)"/><g id="ripples" stroke="#82f4ea"></g>
+<ellipse cx="720" cy="450" rx="550" ry="590" fill="url(#shade)"/>
+</svg>
+<header><b>✧ &nbsp; Pensieve Dive</b><div class="row"><button id="sound">Sound off</button><button onclick="document.getElementById('guide').showModal()">How to play</button></div></header>
+<main id="stage"></main>
+<footer><span id="date"></span><span>✦ &nbsp; Wizarding Krillion</span></footer>
+<dialog id="guide"><h2>How to play</h2><p>Give one answer per memory. Try again as often as you like within 25 seconds. Rarer answers take you deeper.</p><div id="tiers"></div><p>Running out of time costs 50 ft and one mana. Finish seven memories or spend all three mana to end the dive. Complete a daily dive on consecutive UTC days for a streak. Practice is untimed and unranked.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
 <script>
 "use strict";
 
@@ -409,341 +206,109 @@ function dailySeed() {
   return hashSeed(d.getUTCFullYear() + "-" + d.getUTCMonth() + "-" + d.getUTCDate());
 }
 
-/* ---------- state ---------- */
-let state = null;
-let timerHandle = null;
-let timeLeft = 25.0;
 
-function newGame(order) {
-  state = {
-    order, round: 0, depth: 0, mana: 3,
-    legendCount: 0, bestDive: 0, log: [],
-    answering: false,
-  };
-  updateHud();
-  showScreen("screen-round");
-  startRound();
+const $=id=>document.getElementById(id), stage=$('stage')
+function repeat(id,n,draw){$(id).innerHTML=Array.from({length:n},(_,i)=>draw(i)).join('')}
+const rand=Math.random
+repeat('stars',360,i=>'<circle cx="'+rand()*1440+'" cy="'+rand()*620+'" r="'+(.35+rand()*1.4)+'" opacity="'+rand()+'"/>')
+repeat('castle',12,i=>'<use href="#tower" transform="translate('+(1010+i*30)+' 575) scale('+[.6,.9,1.3,1,1.65,1.2,1.35,.9,1.1,.7,1.5,.9][i]+')"/>')
+repeat('trees',130,i=>{let x=rand()*520;return '<use href="#tree" transform="translate('+(i%2?x:1440-x)+' '+(510+x*.35)+') scale('+(rand()*2+.4)+')"/>'})
+repeat('ripples',560,()=>'<path opacity="'+rand()*.32+'" d="M'+rand()*1440+' '+(680+rand()*208)+'h'+rand()*72+'"/>')
+$('tiers').innerHTML=TIERS.map(t=>'<div class="row">'+t.name+'<b>'+t.pts+' ft</b></div>').join('')
+let audio, sound=false, timer, game, records={}
+try{records=JSON.parse(localStorage.pensieveV2)||{}}catch{}
+function tone(freq){
+ if(!sound||!window.AudioContext)return
+ audio??=new AudioContext()
+ const o=audio.createOscillator(),g=audio.createGain()
+ o.frequency.value=freq
+ g.gain.setValueAtTime(.09,audio.currentTime)
+ g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.55)
+ o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.56)
 }
-
-const $ = (id) => document.getElementById(id);
-
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-  $(id).classList.add("active");
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'Sound on':'Sound off';tone(660)}
+const day=()=>Math.floor(Date.now()/86400000)
+function home(){
+ clearInterval(timer)
+ $('date').textContent=new Date().toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'})+' UTC'
+ stage.innerHTML=`<section id="home">
+ <svg id="crest" width="132" height="132" viewBox="-70 -70 140 140" fill="none" stroke="#f6da9c">
+ <circle r="59" opacity=".5"/><circle r="53" stroke-dasharray="1 5"/><path d="M0-67L17-17 67 0 17 17 0 67-17 17-67 0-17-17Z"/>
+ <circle r="34" fill="#0b2637"/><path fill="#a8fff0" stroke="none" d="M5-25A26 26 0 1 0 25 7Q-8 16 5-25Z"/><path fill="#ffdfa0" d="M15-25l3 10 9 3-9 3-3 10-3-10-9-3 9-3Z"/></svg>
+ <div class="label">The daily memory challenge</div><h1>Pensieve Dive</h1>
+ <p>Seven memories. Three chances. <br>How deep can your wizarding knowledge take you?</p>
+ <div class="actions"><button class="primary" id="daily">${records.last===day()?'Replay':'Start'} daily dive &nbsp; ↓</button><button id="practice">Untimed practice</button></div>
+ <div class="stats"><div>${records.best||0} ft<small>Daily best</small></div><div>${records.last>=day()-1?records.streak:0}<small>Day streak</small></div><div>${records.count||0}<small>Daily dives</small></div></div></section>`
+ $('daily').onclick=()=>begin(true);$('practice').onclick=()=>begin(false)
 }
-
-function updateHud() {
-  $("depth-num").textContent = state.depth;
-  const pips = document.querySelectorAll("#mana .pip");
-  pips.forEach((p, i) => p.classList.toggle("spent", i >= state.mana));
-  $("roundnum2").textContent = "Memory " + state.round + " / 7";
-  positionSub();
-  paintBackground();
+function begin(daily){
+ game={daily,date:day(),order:shuffle(CATEGORIES,daily?dailySeed():Math.floor(rand()*2**31)),depth:0,mana:3,log:[]}
+ round()
 }
-
-function positionSub() {
-  const pct = (state.depth / MAX_DEPTH) * 100;
-  $("sub").style.top = pct + "%";
-  $("depth-tag").style.top = pct + "%";
-}
-
-function paintBackground() {
-  const t = Math.min(1, state.depth / MAX_DEPTH);
-  const topC = Math.round(28 - 20 * t);
-  const botC = Math.round(10 - 8 * t);
-  $("bg").style.background = `radial-gradient(circle at 50% 30%, hsl(270 ${40 + t*20}% ${topC}%) 0%, hsl(280 ${50 + t*20}% ${botC}%) 100%)`;
-  document.querySelectorAll(".floating-icon").forEach((c) => {
-    const [lo, hi] = c.dataset.band.split(",").map(Number);
-    c.style.opacity = state.depth >= lo && state.depth <= hi ? 0.6 : 0;
-  });
-}
-
-/* ---------- gauge & ambient ---------- */
-(function buildGauge() {
-  const track = $("track");
-  const zones = [
-    [0, 120, "HOGWARTS", "rgba(212,175,55,.08)"],
-    [120, 320, "FORBIDDEN", "rgba(100,50,150,.12)"],
-    [320, 520, "MINISTRY", "rgba(50,20,100,.22)"],
-    [520, 700, "DEATHLY", "rgba(150,20,40,.28)"],
-  ];
-  for (const [lo, hi, label, col] of zones) {
-    const z = document.createElement("div");
-    z.className = "zone";
-    z.style.top = (lo / MAX_DEPTH) * 100 + "%";
-    z.style.height = ((hi - lo) / MAX_DEPTH) * 100 + "%";
-    z.style.background = col;
-    z.innerHTML = "<span>" + label + "</span>";
-    track.appendChild(z);
+function round(){
+ const g=game,c=g.order[g.log.length]
+ stage.innerHTML=`<section class="panel"><div class="row"><button id="exit">← Exit</button><small>${g.daily?'Daily':'Practice'} · ${g.depth} ft</small><span id="mana" aria-label="${g.mana} mana">${'◆'.repeat(g.mana)+'◇'.repeat(3-g.mana)}</span></div>
+ <div id="path">${g.order.map((_,i)=>'<i class="'+(g.log[i]?.status||'')+'"></i>').join('')}</div>
+ <small>Memory ${g.log.length+1} of 7</small><h2 id="prompt">${c.prompt}</h2>
+ <div id="play"><form id="cast" class="row"><input aria-labelledby="prompt" placeholder="Your answer" autocomplete="off" maxlength="80" required id="answer"><button class="primary">Cast</button></form>
+ <div id="message" role="status"></div>${g.daily?'<progress max="25" value="25"></progress><small id="seconds">25 seconds</small>':'<button id="skip">Pass this memory</button>'}</div></section>`
+ $('exit').onclick=()=>{if(confirm('Leave this dive? Your current run will be lost.'))home()}
+ const input=$('answer'), deadline=performance.now()+25000
+ input.focus()
+ function settle(key){
+  clearInterval(timer)
+  const tier=TIERS[TIER_IDX[c.table.get(key)]],gain=tier?tier.pts:-Math.min(50,g.depth)
+  if(!tier)g.mana--
+  g.depth+=gain
+  g.log.push({status:tier?'hit':'miss',answer:tier?c.display.get(key):'Missed',gain})
+  $('mana').textContent='◆'.repeat(g.mana)+'◇'.repeat(3-g.mana)
+  $('mana').setAttribute('aria-label',g.mana+' mana')
+  document.querySelector('#path i:not(.hit,.miss)').className=tier?'hit':'miss'
+  document.querySelector('.panel small').textContent=(g.daily?'Daily':'Practice')+' · '+g.depth+' ft'
+  const done=!g.mana||g.log.length===7
+  $('play').innerHTML=`<h2>${tier?'+'+gain+' ft':(g.daily?'Time’s up':'Passed')}</h2><p id="note"></p><button class="primary" id="next">${done?'View results':'Next memory ↓'}</button>`
+  $('note').textContent=tier?c.display.get(key)+' · '+tier.name:'Lost one mana and '+(-gain)+' ft. Try “'+c.display.values().next().value+'” next time.'
+  $('next').onclick=done?finish:round;$('next').focus();tone(tier?520+gain*4:190)
+ }
+ if(g.daily)timer=setInterval(()=>{
+  const left=Math.max(0,(deadline-performance.now())/1000)
+  document.querySelector('progress').value=left
+  $('seconds').textContent=Math.ceil(left)+' seconds'
+  if(!left)settle()
+ },100)
+ else $('skip').onclick=()=>settle()
+ $('cast').onsubmit=e=>{
+  e.preventDefault()
+  if(g.daily&&performance.now()>=deadline)return settle()
+  const key=norm(input.value)
+  if(c.table.has(key))return settle(key)
+  const close=findClosest(input.value,c.table,c.display)
+  $('message').textContent=close?'Did you mean ':'Try another answer.'
+  if(close){
+   const b=document.createElement('button');b.textContent=close+'?'
+   b.onclick=()=>{input.value=close;input.focus();$('message').textContent=''}
+   $('message').append(b)
   }
-  for (let m = 100; m < MAX_DEPTH; m += 100) {
-    const t = document.createElement("div");
-    t.className = "tick";
-    t.style.top = (m / MAX_DEPTH) * 100 + "%";
-    track.appendChild(t);
-    const l = document.createElement("div");
-    l.className = "tick-label";
-    l.style.top = (m / MAX_DEPTH) * 100 + "%";
-    l.textContent = m + " ft";
-    track.appendChild(l);
-  }
-
-  const sparks = $("sparks");
-  for (let i = 0; i < 28; i++) {
-    const s = document.createElement("div");
-    s.className = "spark";
-    const size = 3 + Math.random() * 7;
-    s.style.width = s.style.height = size + "px";
-    s.style.left = Math.random() * 100 + "vw";
-    s.style.animationDuration = 6 + Math.random() * 10 + "s";
-    s.style.animationDelay = -Math.random() * 15 + "s";
-    s.style.opacity = 0.3 + Math.random() * 0.5;
-    sparks.appendChild(s);
-  }
-
-  const iconsLayer = $("icons-layer");
-  const cdefs = [
-    ["🦉", 0, 140, 34], ["⚡", 50, 180, 42], ["🧪", 120, 300, 38],
-    ["🧹", 180, 400, 32], ["📜", 260, 500, 48], ["🐍", 340, 600, 36],
-    ["💀", 480, 700, 40], ["🔮", 580, 700, 50],
-  ];
-  for (const [emoji, lo, hi, dur] of cdefs) {
-    const c = document.createElement("div");
-    c.className = "floating-icon";
-    c.textContent = emoji;
-    c.dataset.band = lo + "," + hi;
-    c.style.top = (10 + ((lo + hi) / 2 / MAX_DEPTH) * 70) + "%";
-    c.style.animationDuration = dur + "s";
-    c.style.animationDelay = -Math.random() * dur + "s";
-    c.style.fontSize = (24 + Math.random() * 20) + "px";
-    iconsLayer.appendChild(c);
-  }
-})();
-
-/* ---------- round flow ---------- */
-function startRound() {
-  state.round++;
-  updateHud();
-  const catg = CATEGORIES[state.order[state.round - 1]];
-  state.curCat = catg;
-
-  const flash = $("prompt-flash");
-  const text = $("prompt-text");
-  text.style.display = "none";
-  flash.style.display = "flex";
-  flash.innerHTML = "<b>Memory " + state.round + " / 7</b> " + catg.prompt;
-
-  $("round-controls").style.display = "none";
-  $("result").classList.remove("show");
-  $("result").style.display = "none";
-  $("timerbar-wrap").style.visibility = "hidden";
-  $("timerbar").style.width = "100%";
-  $("feedback-msg").textContent = "";
-  $("suggest-row").style.display = "none";
-
-  setTimeout(() => {
-    flash.style.display = "none";
-    text.style.display = "block";
-    text.textContent = catg.prompt;
-    const input = $("answer-input");
-    input.value = "";
-    input.disabled = false;
-    input.focus();
-    $("round-controls").style.display = "block";
-    $("timerbar-wrap").style.visibility = "visible";
-    timeLeft = 25.0;
-    state.answering = true;
-    runTimer();
-  }, 3000);
+  input.select()
+ }
 }
-
-function runTimer() {
-  const total = 25.0;
-  const bar = $("timerbar");
-  const hint = $("hint");
-  clearInterval(timerHandle);
-
-  timerHandle = setInterval(() => {
-    timeLeft -= 0.1;
-    if (timeLeft < 0) timeLeft = 0;
-    bar.style.width = Math.max(0, (timeLeft / total) * 100) + "%";
-    hint.textContent = "⏳ " + timeLeft.toFixed(1) + "s";
-
-    if (timeLeft <= 0) {
-      clearInterval(timerHandle);
-      if (state.answering) {
-        state.answering = false;
-        settleTimeOut();
-      }
-    }
-  }, 100);
+function finish(){
+ const g=game
+ if(g.daily){
+  if(records.last!==g.date)records.streak=records.last===g.date-1?records.streak+1:1
+  records.last=g.date;records.best=Math.max(records.best||0,g.depth);records.count=(records.count||0)+1
+  try{localStorage.pensieveV2=JSON.stringify(records)}catch{}
+ }
+ const rank=['Novice','First year','O.W.L. achiever','Head student','Auror','Order of Merlin','Chief Warlock'][[80,180,300,400,500,620,Infinity].findIndex(v=>g.depth<v)]
+ stage.innerHTML=`<section class="panel"><small>${g.mana?'Dive complete':'Mana depleted'} · ${rank}</small><h2>${g.depth} ft</h2>
+ <div class="stats"><div>${g.log.filter(l=>l.gain>=85).length}<small>Rare+</small></div><div>${Math.max(0,...g.log.map(l=>l.gain))} ft<small>Best cast</small></div><div>${3-g.mana}<small>Misses</small></div></div>
+ <ol>${g.log.map(l=>'<li>'+l.answer+' · '+(l.gain>0?'+':'')+l.gain+' ft</li>').join('')}</ol>
+ <div class="actions"><button class="primary" id="again">New dive</button><button id="copy">Copy result</button></div></section>`
+ $('again').onclick=home
+ $('copy').onclick=async()=>{
+  const msg='Pensieve Dive · '+(g.daily?new Date(g.date*86400000).toISOString().slice(0,10):'Practice')+' · '+g.depth+' ft '+g.log.map(l=>l.gain>=85?'🟨':l.gain>0?'🟩':'⬛').join('')
+  try{await navigator.clipboard.writeText(msg);$('copy').textContent='Copied!'}catch{prompt('Copy this result',msg)}
+ }
 }
-
-function submitAnswer() {
-  if (!state.answering) return;
-  const input = $("answer-input");
-  const shown = input.value.trim();
-  const feedback = $("feedback-msg");
-
-  if (!shown) {
-    feedback.textContent = "Please speak a magical answer before casting!";
-    return;
-  }
-
-  const found = state.curCat.table.get(norm(shown));
-  if (found) {
-    // SUCCESS! Correct answer matched
-    state.answering = false;
-    clearInterval(timerHandle);
-    input.disabled = true;
-    settleSuccess(shown, found);
-  } else {
-    // INCORRECT OR UNKNOWN: Allow retry until timer runs out!
-    const suggestRow = $("suggest-row");
-    const close = findClosest(shown, state.curCat.table, state.curCat.display);
-    if (close) {
-      suggestRow.innerHTML =
-        "<span class='suggest-label'>Did you mean</span> " +
-        "<b class='suggest-word'>" + close + "</b> " +
-        "<button class='btn-suggest' id='btn-suggest'>Apply</button>";
-      suggestRow.style.display = "block";
-      $("btn-suggest").onclick = function () {
-        input.value = close;
-        input.focus();
-        feedback.textContent = "";
-        suggestRow.style.display = "none";
-      };
-      feedback.textContent = "" ;
-    } else {
-      feedback.textContent = `"${shown}" is not found in this memory's grimoire. Try another!`;
-      suggestRow.style.display = "none";
-    }
-    input.value = "";
-    input.focus();
-  }
-}
-
-function settleSuccess(shown, found) {
-  const actual = TIERS[TIER_IDX[found]];
-  const gain = actual.pts;
-  state.depth = Math.min(MAX_DEPTH, state.depth + gain);
-  state.bestDive = Math.max(state.bestDive, gain);
-  if (TIER_IDX[found] >= 4) state.legendCount++;
-
-  const result = $("result");
-  const you = $("res-you");
-  const tiers = $("res-tiers");
-  const delta = $("res-delta");
-  tiers.innerHTML = "";
-
-  you.innerHTML = "You conjured <b>" + esc(shown) + "</b> — " + actual.icon + " " + actual.name + ".";
-  pill(tiers, actual, "your answer's rarity");
-  delta.className = "delta up";
-  delta.textContent = "+" + gain + " ft  (" + actual.name + ")";
-  state.log.push("“" + shown + "” → " + actual.name + " = +" + gain + "ft");
-
-  $("suggest-row").style.display = "none";
-  result.style.display = "block";
-  result.classList.add("show");
-  updateHud();
-
-  if (state.mana <= 0 || state.round >= 7) {
-    $("btn-next").textContent = "Inspect Pensieve";
-  } else {
-    $("btn-next").textContent = "Next Memory ↓";
-  }
-}
-
-function settleTimeOut() {
-  const input = $("answer-input");
-  input.disabled = true;
-  state.mana--;
-  state.depth = Math.max(0, state.depth - 50);
-
-  const result = $("result");
-  const you = $("res-you");
-  const tiers = $("res-tiers");
-  const delta = $("res-delta");
-  tiers.innerHTML = "";
-
-  you.innerHTML = "Time expired before a valid charm was cast. The Pensieve pulls you upward.";
-  delta.className = "delta down";
-  delta.textContent = "−50 ft · 1 Mana Pip Lost";
-  state.log.push("Time expired / no valid spell → −50ft");
-
-  $("suggest-row").style.display = "none";
-  result.style.display = "block";
-  result.classList.add("show");
-  updateHud();
-
-  if (state.mana <= 0 || state.round >= 7) {
-    $("btn-next").textContent = "Inspect Pensieve";
-  } else {
-    $("btn-next").textContent = "Next Memory ↓";
-  }
-}
-
-function pill(box, tier, label) {
-  const p = document.createElement("span");
-  p.className = "tier-pill";
-  p.style.borderColor = "#d4af37";
-  p.style.color = "#d4af37";
-  p.innerHTML = tier.icon + " " + tier.name + " <span class='pt'>" + label + " · " + tier.pts + "ft</span>";
-  box.appendChild(p);
-}
-
-function esc(s) {
-  const d = document.createElement("div");
-  d.textContent = s;
-  return d.innerHTML;
-}
-
-function endGame() {
-  clearInterval(timerHandle);
-  const ranks = [
-    [620, "Chief Warlock of the Wizengamot — your magical lore knows no bounds."],
-    [500, "Order of Merlin, First Class — a master of ancient spells."],
-    [400, "Auror Commander — deep knowledge of the dark arts."],
-    [300, "Hogwarts Head Boy / Head Girl — exceptionally well-read."],
-    [180, "O.W.L. High Achiever — solid wizarding foundations."],
-    [80, "First Year Squib-in-Training — dropped your wand in the lake."],
-    [-1, "Muggle Under the Imperius Curse — completely lost."],
-  ];
-  const rank = ranks.find(([d]) => state.depth >= d);
-  $("end-title").textContent = state.mana <= 0 ? "MANA DEPLETED — PENSEIVE RECALLED" : "MEMORY EXTRACTION COMPLETE";
-  $("final-depth").textContent = state.depth + " ft";
-  $("rank").textContent = "“" + rank[1].split("—")[0].trim() + "” — " + rank[1].split("—")[1].trim();
-  $("st-legend").textContent = state.legendCount;
-  $("st-best").textContent = state.bestDive + " ft";
-  $("st-miss").textContent = 3 - state.mana;
-  $("st-rounds").textContent = state.round;
-  $("end-log").innerHTML = state.log
-    .map((l, i) => "<div class='logline'><b>" + (i + 1) + "</b> " + l + "</div>")
-    .join("");
-  showScreen("screen-end");
-  updateHud();
-}
-
-/* ---------- wire up ---------- */
-$("btn-submit").onclick = submitAnswer;
-$("btn-next").onclick = () => {
-  $("result").classList.remove("show");
-  if (state.mana <= 0 || state.round >= 7) endGame();
-  else startRound();
-};
-$("answer-input").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") submitAnswer();
-});
-$("btn-daily").onclick = () => newGame(shuffle(CATEGORIES.map((c) => CATEGORIES.indexOf(c)), dailySeed()));
-$("btn-practice").onclick = () => newGame(shuffle(CATEGORIES.map((c) => CATEGORIES.indexOf(c)), Math.floor(Math.random() * 2 ** 31)));
-$("btn-again").onclick = () => {
-  showScreen("screen-start");
-  state = null;
-  updateHud();
-};
-
-state = { depth: 0, mana: 3, round: 0 };
-updateHud();
-</script>
-</body>
-</html>
+home()
+</script></html>
